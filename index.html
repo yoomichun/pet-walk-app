@@ -42,8 +42,9 @@
   --nav-chip-fg: #6B577D;      /* ad-hoc/primary */
   --nav-height: 64px;
   --nav-radius: 999px;
-  --nav-inset: 48px;           /* smallest gap between pill and page edge */
-  --nav-width: 88%;            /* pill width; it centres in the page */
+  --nav-inset: 24px;           /* smallest gap between pill and page edge */
+  --nav-width: 1100px;         /* pill width; centred, and capped by the
+                                  window so it never overflows a narrow one */
   --nav-gap-links: 24px;       /* spacing between nav links - fixed, never
                                   squeezed; the pill shrinks instead */
 }
@@ -57,7 +58,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
    A floating pill: full width inside a 48px side inset, 64px tall, light fill
    with a thin border. Replaces the former dark bar and left sidebar. */
 .topnav-wrap { padding: 24px 0; flex-shrink: 0; display: flex; justify-content: center; }
-.pillnav { width: var(--nav-width); background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: var(--nav-radius); height: var(--nav-height); padding: 0 clamp(10px, 1.39vw, 20px); display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.84vw, 12px); }
+.pillnav { width: min(var(--nav-width), calc(100% - 2 * var(--nav-inset))); background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: var(--nav-radius); height: var(--nav-height); padding: 0 clamp(10px, 1.39vw, 20px); display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.84vw, 12px); }
 
 /* Wordmark (250:2071) - text only, two colours, no icon. */
 .pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: clamp(18px, 1.81vw, 26px); line-height: 1; color: var(--brand-bark); white-space: nowrap; padding: 12px 0; cursor: pointer; background: none; border: none; flex-shrink: 0; }
@@ -65,7 +66,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 /* Links (246:3832) */
 .pillnav-links { display: flex; align-items: center; gap: var(--nav-gap-links); flex-wrap: nowrap; justify-content: center; }
-.pillnav-link { display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: clamp(14px, 1.12vw, 16px); line-height: 24px; font-weight: 400; color: var(--nav-link); background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
+.pillnav-link { display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: clamp(15px, 1.12vw, 16px); line-height: 24px; font-weight: 400; color: var(--nav-link); background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
 .pillnav-link:hover { color: var(--nav-link-active); }
 .pillnav-link.active { color: var(--nav-link-active); font-weight: 600; }
 .pillnav-link img { display: block; }
