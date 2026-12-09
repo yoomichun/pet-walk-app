@@ -1,0 +1,7 @@
+<svg width="200" height="150" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder">
+  <rect width="200" height="150" rx="10" fill="#F8F6FA"/>
+  <rect x="0.5" y="0.5" width="199" height="149" rx="9.5" stroke="#DFE1E6"/>
+  <circle cx="68" cy="58" r="13" fill="#FFE2B8"/>
+  <path d="M26 118L68 78L94 104L126 70L174 118H26Z" fill="#E6E1EC"/>
+  <path d="M94 104L126 70L174 118H84L94 104Z" fill="#D97706" fill-opacity="0.22"/>
+</svg>

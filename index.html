@@ -43,6 +43,7 @@
   --nav-height: 64px;
   --nav-radius: 999px;
   --nav-inset: 24px;           /* smallest gap between pill and page edge */
+  --page-inset: 48px;          /* side padding on page content below the nav */
   --nav-width: 1280px;         /* pill width; centred, and capped by the
                                   window so it never overflows a narrow one */
   --nav-gap-links: 24px;       /* spacing between nav links - fixed, never
@@ -71,6 +72,37 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .pillnav-link.active { color: var(--nav-link-active); font-weight: 600; }
 .pillnav-link img { display: block; }
 
+/* ---- Mega-menu panels ---- */
+.pillnav-item { position: relative; display: flex; align-items: center; }
+.pillnav-link[aria-expanded="true"] { color: var(--nav-link-active); }
+.pillnav-link .chev { display: block; transition: transform 0.15s; }
+.pillnav-link[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.megamenu {
+  position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  display: none; z-index: 60;
+  background: #fff; border: 1px solid var(--nav-border); border-radius: 12px;
+  box-shadow: 0 12px 32px -8px rgba(43, 39, 80, 0.18);
+  padding: 16px; gap: 16px;
+  width: max-content; max-width: min(560px, calc(100vw - 48px));
+}
+.megamenu.open { display: flex; }
+.mega-links { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1 1 auto; }
+.mega-link { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
+.mega-link .t { font-size: 14px; font-weight: 600; color: var(--brand-bark); }
+.mega-link .d { font-size: 12px; line-height: 16px; color: var(--nav-link); }
+.mega-link:hover, .mega-link:focus-visible { background: var(--nav-chip-bg); outline: none; }
+.mega-link:hover .t, .mega-link:focus-visible .t { color: var(--brand-book); }
+.mega-link.current { background: var(--nav-chip-bg); }
+.mega-link.current .t { color: var(--brand-book); }
+.mega-media { flex: 0 0 auto; display: flex; align-items: flex-start; }
+.mega-media img { display: block; border-radius: 10px; }
+
+@media (max-width: 860px) {
+  .megamenu { left: 0; transform: none; max-width: calc(100vw - 32px); }
+  .mega-media { display: none; }
+}
+
 /* Avatar + settings (231:2161) */
 .pillnav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .pillnav-avatar, .pillnav-settings { width: 24px; height: 24px; border-radius: 24px; background: var(--nav-chip-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -93,7 +125,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .page.active { display: flex; }
 
 /* ---- Calendar header tools (77:2564 / 77:2565) ---- */
-.cal-tools { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 0; flex-shrink: 0; }
+.cal-tools { display: flex; align-items: center; justify-content: space-between; padding: 24px var(--page-inset) 0; flex-shrink: 0; }
 .tools-left { display: flex; align-items: center; gap: 16px; }
 #month-label { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; white-space: nowrap; }
 .tools-left .buttons { display: flex; align-items: center; gap: 24px; }
@@ -111,7 +143,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .add-btn svg { display: block; width: 16px; height: 16px; }
 
 /* ---- Calendar workspace (34:3874) ---- */
-.cal-workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 28px 24px 24px; }
+.cal-workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 28px var(--page-inset) 24px; }
 .cal-split { flex: 1; display: flex; gap: 24px; overflow: hidden; min-height: 0; }
 .cal-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .dow-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; flex-shrink: 0; padding: 0 0 10px; }
@@ -204,7 +236,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tb-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text-secondary); }
 .tb-btn:hover { background: var(--light-bg); }
 .tb-btn.active { background: var(--tertiary); color: #fff; border-color: var(--tertiary); }
-.page-body { flex: 1; overflow: auto; padding: 24px; background: var(--light-bg); }
+.page-body { flex: 1; overflow: auto; padding: 24px var(--page-inset); background: #fff; }
 .card { background: #fff; border-radius: 8px; border: 1px solid var(--border); padding: 14px; margin-bottom: 12px; }
 .card h4 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
 .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
@@ -232,7 +264,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .badge.inactive { background: #ECECEC; color: var(--text-secondary); }
 
 /* ---- Services page (97:4556) ---- */
-.svc-body { flex: 1; overflow: auto; background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 40px; }
+.svc-body { flex: 1; overflow: auto; background: #fff; padding: 24px var(--page-inset); display: flex; flex-direction: column; gap: 40px; }
 .svc-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; }
 .svc-title { font-size: 26px; color: #1E293B; letter-spacing: 0.52px; }
 .svc-actions { display: flex; align-items: center; gap: 16px; }
@@ -384,14 +416,78 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
       <div class="pillnav-links">
         <button class="pillnav-link" data-page="dashboard">Home</button>
-        <button class="pillnav-link" data-page="petlist">Clients <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-        <button class="pillnav-link active" data-page="calendar">Schedule <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-        <button class="pillnav-link" data-page="invoicing">Invoice <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-        <button class="pillnav-link" data-page="staff">Staff <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-        <button class="pillnav-link" data-page="services">Services <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-        <button class="pillnav-link">Reports <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <div class="pillnav-item" data-menu="clients">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-clients" role="group" aria-label="Clients">
+            <div class="mega-links">
+              <button class="mega-link"><span class="t">Add New Client</span><span class="d">Set up a new pawrent and their pets.</span></button>
+              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, vet records and signed forms.</span></button>
+              <button class="mega-link"><span class="t">Keys</span><span class="d">Which keys you hold, and who has them.</span></button>
+              <button class="mega-link" data-page="petlist"><span class="t">Pet List</span><span class="d">Every pet you look after, with breed and owner.</span></button>
+              <button class="mega-link"><span class="t">Vet List</span><span class="d">Vet contacts for each pet, for emergencies.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
+        <div class="pillnav-item" data-menu="schedule">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-schedule">Schedule <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-schedule" role="group" aria-label="Schedule">
+            <div class="mega-links">
+              <button class="mega-link" data-page="calendar"><span class="t">Calendar</span><span class="d">Month, week and day views of every booking.</span></button>
+              <button class="mega-link"><span class="t">Daily Summary</span><span class="d">What is happening today, at a glance.</span></button>
+              <button class="mega-link"><span class="t">Time Off</span><span class="d">Holidays and days the business is closed.</span></button>
+              <button class="mega-link"><span class="t">My Schedule</span><span class="d">Only the bookings assigned to you.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
+        <div class="pillnav-item" data-menu="invoice">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-invoice">Invoice <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-invoice" role="group" aria-label="Invoice">
+            <div class="mega-links">
+              <button class="mega-link" data-page="invoicing"><span class="t">Invoices</span><span class="d">Every invoice raised, paid and unpaid.</span></button>
+              <button class="mega-link"><span class="t">Bulk Invoicing</span><span class="d">Bill a whole month of walks in one go.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
+        <div class="pillnav-item" data-menu="staff">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-staff">Staff <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-staff" role="group" aria-label="Staff">
+            <div class="mega-links">
+              <button class="mega-link" data-page="staff"><span class="t">Staff List</span><span class="d">Everyone on the team and what they cover.</span></button>
+              <button class="mega-link"><span class="t">Add new Staff</span><span class="d">Add a walker, groomer or sitter.</span></button>
+              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, right to work and certificates.</span></button>
+              <button class="mega-link"><span class="t">Happiness</span><span class="d">How the team is feeling, week to week.</span></button>
+              <button class="mega-link"><span class="t">Pay Center</span><span class="d">Run pay for the whole team.</span></button>
+              <button class="mega-link"><span class="t">My Pay</span><span class="d">Your own hours and payslips.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
+        <div class="pillnav-item" data-menu="services">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-services">Services <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-services" role="group" aria-label="Services">
+            <div class="mega-links">
+              <button class="mega-link" data-page="services"><span class="t">Manage Services</span><span class="d">The services you offer, with price and duration.</span></button>
+              <button class="mega-link"><span class="t">Package</span><span class="d">Bundles of visits sold at a set price.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
+        <div class="pillnav-item" data-menu="reports">
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-reports">Reports <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <div class="megamenu" id="menu-reports" role="group" aria-label="Reports">
+            <div class="mega-links">
+              <button class="mega-link"><span class="t">Financial</span><span class="d">Revenue, unpaid invoices and takings.</span></button>
+              <button class="mega-link"><span class="t">Schedule</span><span class="d">How full the diary is over time.</span></button>
+              <button class="mega-link"><span class="t">Staff &amp; Clients</span><span class="d">Who is busiest, and who books most.</span></button>
+              <button class="mega-link"><span class="t">Time</span><span class="d">Hours worked across the team.</span></button>
+            </div>
+            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+          </div>
+        </div>
       </div>
-
       <div class="pillnav-right">
         <div class="pillnav-avatar" title="AH">AH</div>
         <button class="pillnav-settings" aria-label="Settings">
@@ -1269,17 +1365,95 @@ function showPage(page) {
   const target = document.getElementById('page-' + page);
   if (target) target.classList.add('active');
 
-  // One link in the pill nav is current at a time.
-  document.querySelectorAll('.pillnav-link').forEach(function (el) {
-    el.classList.toggle('active', el.dataset.page === page);
-  });
+  // One link in the pill nav is current at a time. A page reached from a
+  // mega-menu marks the link that owns that menu.
+  document.querySelectorAll('.pillnav-link').forEach(function (el) { el.classList.remove('active'); });
+  document.querySelectorAll('.mega-link').forEach(function (el) { el.classList.remove('current'); });
+
+  const topLink = document.querySelector('.pillnav-links > .pillnav-link[data-page="' + page + '"]');
+  if (topLink) topLink.classList.add('active');
+
+  const inMenu = document.querySelector('.mega-link[data-page="' + page + '"]');
+  if (inMenu) {
+    inMenu.classList.add('current');
+    inMenu.closest('.pillnav-item').querySelector('.pillnav-link').classList.add('active');
+  }
 
   if (page === 'calendar') renderView();
   else writeHash();
 }
 
 document.querySelectorAll('[data-page]').forEach(function (el) {
-  el.addEventListener('click', function () { showPage(el.dataset.page); });
+  el.addEventListener('click', function () { showPage(el.dataset.page); closeMenus(); });
+});
+
+// ---- Mega-menus -----------------------------------------------------------
+// Each nav link with a chevron owns a panel. They open on hover and on click,
+// and close on outside click, on Escape and when focus leaves the item.
+const navItems = [...document.querySelectorAll('.pillnav-item')];
+
+function closeMenus(except) {
+  navItems.forEach(function (item) {
+    if (item === except) return;
+    item.querySelector('.megamenu').classList.remove('open');
+    item.querySelector('.pillnav-link').setAttribute('aria-expanded', 'false');
+  });
+}
+
+// Keep a panel inside the window when its link sits near an edge.
+function nudgeIntoView(panel) {
+  panel.style.transform = '';
+  panel.style.left = '';
+  const r = panel.getBoundingClientRect();
+  const margin = 16;
+  if (r.left < margin) panel.style.transform = 'translateX(' + Math.round(margin - r.left - r.width / 2) + 'px)';
+  else if (r.right > innerWidth - margin) panel.style.transform = 'translateX(' + Math.round(innerWidth - margin - r.right - r.width / 2) + 'px)';
+}
+
+function openMenu(item) {
+  closeMenus(item);
+  const panel = item.querySelector('.megamenu');
+  panel.classList.add('open');
+  item.querySelector('.pillnav-link').setAttribute('aria-expanded', 'true');
+  nudgeIntoView(panel);
+}
+
+function toggleMenu(item) {
+  const open = item.querySelector('.megamenu').classList.contains('open');
+  if (open) closeMenus(); else openMenu(item);
+}
+
+navItems.forEach(function (item) {
+  const btn = item.querySelector('.pillnav-link');
+
+  item.addEventListener('mouseenter', function () { openMenu(item); });
+  item.addEventListener('mouseleave', function () { closeMenus(); });
+
+  btn.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(item); });
+
+  btn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      openMenu(item);
+      const first = item.querySelector('.mega-link');
+      if (first) first.focus();
+    }
+  });
+
+  // Tabbing out of the item closes its panel.
+  item.addEventListener('focusout', function (e) {
+    if (!item.contains(e.relatedTarget)) {
+      item.querySelector('.megamenu').classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  item.querySelectorAll('.mega-link').forEach(function (link, i, all) {
+    link.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); (all[i + 1] || all[0]).focus(); }
+      if (e.key === 'ArrowUp')   { e.preventDefault(); (all[i - 1] || all[all.length - 1]).focus(); }
+    });
+  });
 });
 
 overlay.addEventListener('click', function (e) {
@@ -1457,6 +1631,7 @@ function closeCategoryModal() { catOverlay.classList.remove('open'); }
 
 document.addEventListener('click', function () {
   document.querySelectorAll('.dd.open').forEach(function (d) { d.classList.remove('open'); });
+  closeMenus();
 });
 
 catOverlay.addEventListener('click', function (e) {
@@ -1487,6 +1662,9 @@ document.addEventListener('keydown', function (e) {
   if (overlay.classList.contains('open')) closeModal();
   if (svcOverlay.classList.contains('open')) closeServiceModal();
   if (catOverlay.classList.contains('open')) closeCategoryModal();
+  // Escape also shuts an open mega-menu, returning focus to its link.
+  const openItem = navItems.find(function (i) { return i.querySelector('.megamenu').classList.contains('open'); });
+  if (openItem) { closeMenus(); openItem.querySelector('.pillnav-link').focus(); }
 });
 
 window.addEventListener('hashchange', applyHash);
