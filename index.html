@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Manrope:wght@600&display=swap" />
 <style>
 /* ---- Design tokens (from Figma variables, file nIPAiPDkFj7qW1NzsHCbKx) ---- */
 :root {
@@ -29,6 +29,20 @@
   --chip-boarding: #0ABAB5;
   --chip-dropin: #7E00C2;
   --chip-daycare: #3F68D2;
+
+  /* ---- Brand + top nav (Figma 231:2156, wordmark 250:2071) ---- */
+  --font-brand: 'Manrope', 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --brand-bark: #2B2750;       /* wordmark, first half */
+  --brand-book: #D97706;       /* wordmark, second half */
+  --nav-bg: #F8F6FA;           /* pill fill */
+  --nav-border: #DFE1E6;       /* borders/border */
+  --nav-link: #4A4668;         /* resting link */
+  --nav-link-active: #2B2750;  /* current section */
+  --nav-chip-bg: #FFFAE7;      /* ad-hoc/inverted - avatar + settings */
+  --nav-chip-fg: #6B577D;      /* ad-hoc/primary */
+  --nav-height: 64px;
+  --nav-radius: 999px;
+  --nav-inset: 48px;           /* side margin either side of the pill */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,33 +50,36 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-/* ---- Top nav (5:13) ---- */
-/* Frame 5:13 is a fixed 64px. Its auto-layout also claims 16px vertical
-   padding, which would make 87 - the fixed height is what the design shows. */
-.topnav { background: var(--horz-nav); display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; flex-shrink: 0; }
-.topnav-logo { display: flex; align-items: center; gap: 10px; padding: 12px; }
-.topnav-logo svg { display: block; width: 18px; height: 22px; }
-.topnav-logo span { font-size: 26px; color: #fff; letter-spacing: 0.52px; white-space: nowrap; }
-.topnav-avatar { width: 24px; height: 24px; border-radius: 24px; background: var(--tertiary); color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; display: flex; align-items: center; justify-content: center; }
+/* ---- Top nav (231:2156) ----
+   A floating pill: full width inside a 48px side inset, 64px tall, light fill
+   with a thin border. Replaces the former dark bar and left sidebar. */
+.topnav-wrap { padding: 24px var(--nav-inset); flex-shrink: 0; }
+.pillnav { background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: var(--nav-radius); height: var(--nav-height); padding: 0 var(--nav-inset); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+
+/* Wordmark (250:2071) - text only, two colours, no icon. */
+.pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: 26px; line-height: 1; color: var(--brand-bark); white-space: nowrap; padding: 12px; cursor: pointer; background: none; border: none; }
+.pillnav-brand .book { color: var(--brand-book); }
+
+/* Links (246:3832) */
+.pillnav-links { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.pillnav-link { display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: 16px; line-height: 24px; font-weight: 400; color: var(--nav-link); background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
+.pillnav-link:hover { color: var(--nav-link-active); }
+.pillnav-link.active { color: var(--nav-link-active); font-weight: 600; }
+.pillnav-link img { display: block; }
+
+/* Avatar + settings (231:2161) */
+.pillnav-right { display: flex; align-items: center; gap: 16px; }
+.pillnav-avatar, .pillnav-settings { width: 24px; height: 24px; border-radius: 24px; background: var(--nav-chip-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pillnav-avatar { color: var(--nav-chip-fg); font-size: 12px; font-weight: 600; line-height: 16px; }
+.pillnav-settings { border: none; padding: 0; cursor: pointer; }
+.pillnav-settings img { display: block; }
+
+@media (max-width: 1100px) {
+  .topnav-wrap { padding: 16px 24px; }
+  .pillnav { height: auto; padding: 16px 24px; border-radius: 24px; flex-wrap: wrap; }
+}
 
 .shell { flex: 1; display: flex; overflow: hidden; }
-
-/* ---- Left nav (74:427 states) ---- */
-.sidebar { width: 212px; background: var(--main-dark); flex-shrink: 0; overflow-y: auto; }
-.nav-item { display: flex; align-items: center; gap: 4px; padding: 8px 12px; font-size: 16px; color: #fff; cursor: pointer; }
-.nav-item .nav-icon { width: 20px; font-size: 18px; text-align: center; flex-shrink: 0; }
-.nav-item .nav-chevron { margin-left: auto; font-size: 16px; opacity: 0.9; }
-.nav-item.child { padding-left: 36px; gap: 4px; }
-.nav-item:hover { background: var(--nav-hover); }
-/* The selected page gets the cream; a parent that merely contains it gets the
-   quieter hover tone, so only one item reads as selected. */
-.nav-item.active { background: var(--secondary-contrast); color: var(--main-dark); }
-.nav-item.active:hover { background: var(--secondary-contrast); }
-.nav-item.ancestor, .nav-item.ancestor:hover { background: var(--nav-hover); }
-.nav-group { display: none; }
-.nav-group.open { display: block; }
-.nav-item .nav-chevron { display: inline-block; transition: transform 0.15s; }
-.nav-item.open .nav-chevron { transform: rotate(90deg); }
 
 .main { flex: 1; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
 .page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
@@ -353,79 +370,31 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 <body>
 <div class="app">
 
-  <!-- ===== Top nav (5:13) ===== -->
-  <div class="topnav">
-    <div class="topnav-logo">
-      <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g clip-path="url(#logoclip)">
-          <path d="M0.95625 22V14.5475L6.49687 19.965C7.50937 18.975 8.41425 17.9073 9.2115 16.7618C10.0087 15.6163 10.407 14.3466 10.4062 12.9525C10.4062 11.9258 10.2 10.9406 9.7875 9.9968C9.375 9.053 8.80313 8.22323 8.07188 7.5075L4.89375 4.4H8.83125L13.3313 0L15.6375 2.255C16.3875 2.98833 16.9688 3.8181 17.3813 4.7443C17.7938 5.6705 18 6.65573 18 7.7C18 8.74427 17.7938 9.72987 17.3813 10.6568C16.9688 11.5837 16.3875 12.4131 15.6375 13.145L13.3313 15.4V22H0.95625ZM6.49687 16.8575L0.646875 11.1375C0.440625 10.9358 0.28125 10.6975 0.16875 10.4225C0.0562501 10.1475 0 9.86333 0 9.57C0 9.27667 0.0562501 8.9969 0.16875 8.7307C0.28125 8.4645 0.440625 8.23093 0.646875 8.03L3.00938 5.6925L6.49687 9.075C7.02187 9.58833 7.42987 10.1798 7.72087 10.8493C8.01187 11.5188 8.157 12.2199 8.15625 12.9525C8.1555 13.6851 8.01488 14.3865 7.73438 15.0568C7.45387 15.7271 7.04137 16.3273 6.49687 16.8575Z" fill="white"/>
-        </g>
-        <defs><clipPath id="logoclip"><rect width="18" height="22" fill="white"/></clipPath></defs>
-      </svg>
-      <span>Pet Scheduling Co.</span>
-    </div>
-    <div class="topnav-avatar">AH</div>
+  <!-- ===== Top nav (231:2156) ===== -->
+  <div class="topnav-wrap">
+    <nav class="pillnav" aria-label="Main">
+      <button class="pillnav-brand" data-page="dashboard">bark<span class="book">book</span></button>
+
+      <div class="pillnav-links">
+        <button class="pillnav-link" data-page="dashboard">Home</button>
+        <button class="pillnav-link" data-page="petlist">Clients <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <button class="pillnav-link active" data-page="calendar">Schedule <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <button class="pillnav-link" data-page="invoicing">Invoice <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <button class="pillnav-link" data-page="staff">Staff <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <button class="pillnav-link" data-page="services">Services <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+        <button class="pillnav-link">Reports <img src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+      </div>
+
+      <div class="pillnav-right">
+        <div class="pillnav-avatar" title="AH">AH</div>
+        <button class="pillnav-settings" aria-label="Settings">
+          <img src="assets/settings.svg" width="16" height="16" alt="" aria-hidden="true" />
+        </button>
+      </div>
+    </nav>
   </div>
 
   <div class="shell">
-
-    <!-- ===== Left nav (74:427) ===== -->
-    <div class="sidebar">
-      <div class="nav-item" id="nav-home" data-page="dashboard"><i class="ti ti-home nav-icon"></i> Home</div>
-
-      <div class="nav-item" id="nav-clients" data-group="clients"><i class="ti ti-users nav-icon"></i> Clients <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="clients">
-        <div class="nav-item child">Add New Client</div>
-        <div class="nav-item child">Documents</div>
-        <div class="nav-item child">Keys</div>
-        <div class="nav-item child" data-page="petlist" data-parent="nav-clients">Pet List</div>
-        <div class="nav-item child">Vet List</div>
-      </div>
-
-      <div class="nav-item" id="nav-sched" data-group="sched"><i class="ti ti-calendar nav-icon"></i> Scheduling <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="sched">
-        <div class="nav-item child" data-page="calendar" data-parent="nav-sched">Calendar</div>
-        <div class="nav-item child">Daily Summary</div>
-        <div class="nav-item child">Time Off</div>
-      </div>
-
-      <div class="nav-item"><i class="ti ti-calendar-event nav-icon"></i> My Schedule</div>
-
-      <div class="nav-item" id="nav-inv" data-group="inv"><i class="ti ti-file-invoice nav-icon"></i> Invoicing <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="inv">
-        <div class="nav-item child" data-page="invoicing" data-parent="nav-inv">Invoices</div>
-        <div class="nav-item child">Bulk Invoicing</div>
-      </div>
-
-      <div class="nav-item" id="nav-staff" data-group="staff"><i class="ti ti-users-group nav-icon"></i> Staff <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="staff">
-        <div class="nav-item child" data-page="staff" data-parent="nav-staff">Staff List</div>
-        <div class="nav-item child">Add new Staff</div>
-        <div class="nav-item child">Documents</div>
-        <div class="nav-item child">Happiness</div>
-        <div class="nav-item child">Pay Center</div>
-        <div class="nav-item child">My Pay</div>
-      </div>
-
-      <div class="nav-item"><i class="ti ti-check nav-icon"></i> Approvals</div>
-      <div class="nav-item"><i class="ti ti-mail nav-icon"></i> Messages</div>
-
-      <div class="nav-item" id="nav-services" data-group="services"><i class="ti ti-tool nav-icon"></i> Services <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="services">
-        <div class="nav-item child" data-page="services" data-parent="nav-services">Manage Services</div>
-        <div class="nav-item child">Package</div>
-      </div>
-
-      <div class="nav-item" id="nav-reporting" data-group="reporting"><i class="ti ti-chart-bar nav-icon"></i> Reporting <i class="ti ti-chevron-right nav-chevron"></i></div>
-      <div class="nav-group" data-group="reporting">
-        <div class="nav-item child">Financial</div>
-        <div class="nav-item child">Schedule</div>
-        <div class="nav-item child">Staff &amp; Clients</div>
-        <div class="nav-item child">Time</div>
-      </div>
-
-      <div class="nav-item"><i class="ti ti-settings nav-icon"></i> Settings</div>
-    </div>
 
     <div class="main">
 
@@ -1287,50 +1256,23 @@ function selectRepeat(el) {
   el.classList.add('active');
 }
 
-// Groups open and close independently - opening one never collapses another.
-function setGroup(name, open) {
-  const group = document.querySelector('.nav-group[data-group="' + name + '"]');
-  const header = document.querySelector('.nav-item[data-group="' + name + '"]');
-  if (group) group.classList.toggle('open', open);
-  if (header) header.classList.toggle('open', open);
-}
-
-function toggleGroup(name) {
-  const group = document.querySelector('.nav-group[data-group="' + name + '"]');
-  if (group) setGroup(name, !group.classList.contains('open'));
-}
-
 function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.page').forEach(function (el) { el.classList.remove('active'); });
   const target = document.getElementById('page-' + page);
   if (target) target.classList.add('active');
 
-  document.querySelectorAll('.nav-item').forEach(function (el) {
-    el.classList.remove('active');
-    el.classList.remove('ancestor');
+  // One link in the pill nav is current at a time.
+  document.querySelectorAll('.pillnav-link').forEach(function (el) {
+    el.classList.toggle('active', el.dataset.page === page);
   });
-  const nav = document.querySelector('.nav-item[data-page="' + page + '"]');
-  if (nav) {
-    nav.classList.add('active');
-    const parent = nav.dataset.parent;
-    if (parent) {
-      const parentEl = document.getElementById(parent);
-      parentEl.classList.add('ancestor');
-      setGroup(parentEl.dataset.group, true);
-    }
-  }
 
   if (page === 'calendar') renderView();
   else writeHash();
 }
 
-document.querySelectorAll('.nav-item[data-page]').forEach(function (nav) {
-  nav.addEventListener('click', function () { showPage(nav.dataset.page); });
-});
-
-document.querySelectorAll('.nav-item[data-group]').forEach(function (header) {
-  header.addEventListener('click', function () { toggleGroup(header.dataset.group); });
+document.querySelectorAll('[data-page]').forEach(function (el) {
+  el.addEventListener('click', function () { showPage(el.dataset.page); });
 });
 
 overlay.addEventListener('click', function (e) {
