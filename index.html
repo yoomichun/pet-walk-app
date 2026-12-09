@@ -95,6 +95,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .pillnav-link .chev { display: block; padding: 6px; margin: -6px; box-sizing: content-box; }
 
 .megamenu {
+  --menu-bridge: var(--menu-gap);
   position: absolute; top: calc(100% + var(--menu-gap)); left: 0;
   display: none; z-index: 60;
   background: #fff; border: none; border-radius: var(--radius-8);
@@ -105,8 +106,10 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 }
 .megamenu.open { display: flex; }
 /* Bridges the gap between the link and the panel. It is a child of the item,
-   so crossing it never counts as leaving the hover zone. */
-.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--menu-gap)); height: var(--menu-gap); }
+   so crossing it never counts as leaving the hover zone. The panel hangs off
+   the bar, not the link, so the gap to cover is taller than --menu-gap; JS
+   measures it into --menu-bridge. */
+.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--menu-bridge)); height: var(--menu-bridge); }
 
 /* Sub navs (260:15042) - a 278px column of plain text pairs, 16px apart. */
 .mega-links { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; align-items: flex-start; }
@@ -118,11 +121,11 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .mega-link.current .t { color: var(--nav-link-active); }
 
 /* Right Col (260:15052) - a hairline, 24px, then the 183px image column. */
-.mega-media { flex: 0 0 auto; width: 207px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-left: 1px solid var(--nav-border); padding-left: 24px; }
+.mega-media { flex: 0 0 auto; width: 208px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-left: 1px solid var(--nav-border); padding-left: 24px; }
 /* Mask group (260:15055): a 100px circle cut out of a 136x182 photo. */
 .mega-photo { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
 .mega-photo img { position: absolute; left: -27px; top: -23px; width: 136px; height: 182px; object-fit: cover; display: block; }
-.mega-caption { font-size: 16px; line-height: 24px; color: var(--nav-chip-fg); text-align: center; }
+.mega-caption { font-size: 16px; line-height: 24px; color: var(--nav-chip-fg); text-align: center; white-space: nowrap; }
 
 @media (max-width: 860px) {
   .megamenu { max-width: calc(100vw - 32px); }
@@ -1447,13 +1450,22 @@ function positionMenu(panel) {
   panel.style.left = '0px';
   const item = panel.closest('.pillnav-item');
   const links = document.querySelector('.pillnav-links');
+  const bar = document.querySelector('.pillnav');
   const itemRect = item.getBoundingClientRect();
   const linksRect = links.getBoundingClientRect();
+  const barRect = bar.getBoundingClientRect();
   const w = panel.offsetWidth;
   const margin = 24;
   let left = linksRect.left + (linksRect.width - w) / 2;
   left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
   panel.style.left = Math.round(left - itemRect.left) + 'px';
+
+  // 6px below the bar, not below the link - so the bridge has to reach back
+  // up past the rest of the pill to the link's own bottom edge.
+  const gap = parseFloat(getComputedStyle(panel).getPropertyValue('--menu-gap')) || 6;
+  const top = barRect.bottom + gap - itemRect.top;
+  panel.style.top = Math.round(top) + 'px';
+  panel.style.setProperty('--menu-bridge', Math.round(top - itemRect.height) + 'px');
 }
 
 function openMenu(item) {
