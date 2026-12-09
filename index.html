@@ -30,24 +30,36 @@
   --chip-dropin: #7E00C2;
   --chip-daycare: #3F68D2;
 
-  /* ---- Brand + top nav (Figma 231:2156, wordmark 250:2071) ---- */
+  /* ---- Brand + top nav (Figma 260:14596 "Month - mega menu open") ---- */
   --font-brand: 'Manrope', 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --brand-bark: #2B2750;       /* wordmark, first half */
   --brand-book: #D97706;       /* wordmark, second half */
-  --nav-bg: #F8F6FA;           /* pill fill */
-  --nav-border: #DFE1E6;       /* borders/border */
-  --nav-link: #4A4668;         /* resting link */
-  --nav-link-active: #2B2750;  /* current section */
+  --nav-bg: #FFFFFF;           /* background/default - the pill is white */
+  --nav-border: #DFE1E6;       /* borders/border - mega-menu divider */
+  --nav-link: #54485F;         /* action/primary/default */
+  --nav-link-active: #89789A;  /* action/primary/hover + pressed */
   --nav-chip-bg: #FFFAE7;      /* ad-hoc/inverted - avatar + settings */
   --nav-chip-fg: #6B577D;      /* ad-hoc/primary */
   --nav-height: 64px;
   --nav-radius: 999px;
+  --nav-pad-x: 48px;           /* side padding inside the pill */
   --nav-inset: 24px;           /* smallest gap between pill and page edge */
   --page-inset: 48px;          /* side padding on page content below the nav */
   --nav-width: 1280px;         /* pill width; centred, and capped by the
                                   window so it never overflows a narrow one */
   --nav-gap-links: 24px;       /* spacing between nav links - fixed, never
                                   squeezed; the pill shrinks instead */
+  --menu-width: 750px;         /* mega-menu panel (260:15041) */
+  --menu-height: 248px;
+  --menu-gap: 6px;             /* gap between the pill and the panel */
+  --radius-8: 8px;             /* radius/8 */
+
+  /* ---- Elevation ----
+     One place for every shadow in the app. --shadow-elevation-1 is the
+     Foundations "Elevation 1" style and is two layered shadows. */
+  --shadow-nav: 0 8px 20px 0 rgba(23, 24, 24, 0.05);
+  --shadow-elevation-1: 0 2px 16px 0 rgba(23, 24, 24, 0.05), 0 1px 4px 0 rgba(23, 24, 24, 0.04);
+  --shadow-toggle: 0 1px 2px 0 rgba(0, 0, 0, 0.051);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,59 +67,70 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-/* ---- Top nav (231:2156) ----
-   A floating pill: full width inside a 48px side inset, 64px tall, light fill
-   with a thin border. Replaces the former dark bar and left sidebar. */
+/* ---- Top nav (Bar, I260:14597;90:424) ----
+   A floating white pill, 1280x64 on a 1440 frame, fully rounded, 48px of
+   side padding, no border - it is lifted off the page by --shadow-nav. */
 .topnav-wrap { padding: 24px 0; flex-shrink: 0; display: flex; justify-content: center; }
-.pillnav { width: min(var(--nav-width), calc(100% - 2 * var(--nav-inset))); background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: var(--nav-radius); height: var(--nav-height); padding: 0 clamp(20px, 3.33vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.84vw, 12px); }
+.pillnav { width: min(var(--nav-width), calc(100% - 2 * var(--nav-inset))); background: var(--nav-bg); border: none; border-radius: var(--nav-radius); box-shadow: var(--shadow-nav); height: var(--nav-height); padding: 0 var(--nav-pad-x); display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.84vw, 12px); }
 
-/* Wordmark (250:2071) - text only, two colours, no icon. */
-.pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: clamp(18px, 1.81vw, 26px); line-height: 1; color: var(--brand-bark); white-space: nowrap; padding: 12px 0; cursor: pointer; background: none; border: none; flex-shrink: 0; }
+/* Wordmark (Logo Lockup, 90:430) - text only, two colours, 12px of padding
+   all round, so it sits 60px in from the pill edge. */
+.pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: clamp(18px, 1.81vw, 26px); line-height: 36px; color: var(--brand-bark); white-space: nowrap; padding: 12px; cursor: pointer; background: none; border: none; flex-shrink: 0; }
 .pillnav-brand .book { color: var(--brand-book); }
 
-/* Links (246:3832) */
+/* Links (Navigation, 90:432) - 16px/24px regular, 24px apart, 4px to the
+   chevron. The open or current link takes the hover colour; never bold. */
 .pillnav-links { display: flex; align-items: center; gap: var(--nav-gap-links); flex-wrap: nowrap; justify-content: center; }
 .pillnav-link { display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: clamp(15px, 1.12vw, 16px); line-height: 24px; font-weight: 400; color: var(--nav-link); background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
 .pillnav-link:hover { color: var(--nav-link-active); }
-.pillnav-link.active { color: var(--nav-link-active); font-weight: 600; }
+.pillnav-link.active { color: var(--nav-link-active); }
 .pillnav-link img { display: block; }
 
-/* ---- Mega-menu panels ---- */
+/* ---- Mega-menu panel (260:15041) ----
+   750x248, 8px radius, 24px of padding, Elevation 1, no border. Centred
+   under the link group; JS sets .left, so the panel stays a child of its
+   nav item and the pointer never leaves the item on the way down. */
 .pillnav-item { position: relative; display: flex; align-items: center; }
 .pillnav-link[aria-expanded="true"] { color: var(--nav-link-active); }
-.pillnav-link .chev { display: block; padding: 6px; margin: -6px; box-sizing: content-box; transition: transform 0.15s; }
-.pillnav-link[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.pillnav-link .chev { display: block; padding: 6px; margin: -6px; box-sizing: content-box; }
 
 .megamenu {
-  position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(100% + var(--menu-gap)); left: 0;
   display: none; z-index: 60;
-  background: #fff; border: 1px solid var(--nav-border); border-radius: 12px;
-  box-shadow: 0 12px 32px -8px rgba(43, 39, 80, 0.18);
-  padding: 16px; gap: 16px;
-  width: max-content; max-width: min(560px, calc(100vw - 48px));
+  background: #fff; border: none; border-radius: var(--radius-8);
+  box-shadow: var(--shadow-elevation-1);
+  padding: 24px; gap: 16px;
+  width: var(--menu-width); max-width: calc(100vw - 2 * var(--nav-inset));
+  min-height: var(--menu-height);
 }
 .megamenu.open { display: flex; }
 /* Bridges the gap between the link and the panel. It is a child of the item,
    so crossing it never counts as leaving the hover zone. */
-.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
-.mega-links { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1 1 auto; }
-.mega-link { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
-.mega-link .t { font-size: 14px; font-weight: 600; color: var(--brand-bark); }
-.mega-link .d { font-size: 12px; line-height: 16px; color: var(--nav-link); }
-.mega-link:hover, .mega-link:focus-visible { background: var(--nav-chip-bg); outline: none; }
-.mega-link:hover .t, .mega-link:focus-visible .t { color: var(--brand-book); }
-.mega-link.current { background: var(--nav-chip-bg); }
-.mega-link.current .t { color: var(--brand-book); }
-.mega-media { flex: 0 0 auto; display: flex; align-items: flex-start; }
-.mega-media img { display: block; border-radius: 10px; }
+.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--menu-gap)); height: var(--menu-gap); }
+
+/* Sub navs (260:15042) - a 278px column of plain text pairs, 16px apart. */
+.mega-links { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; align-items: flex-start; }
+.mega-link { display: flex; flex-direction: column; width: 278px; max-width: 100%; padding: 0; border: none; border-radius: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.mega-link .t { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--nav-link); }
+.mega-link .d { font-size: 14px; line-height: 24px; font-weight: 400; color: var(--nav-link); }
+.mega-link:hover .t, .mega-link:focus-visible .t { color: var(--nav-link-active); }
+.mega-link:focus-visible { outline: none; }
+.mega-link.current .t { color: var(--nav-link-active); }
+
+/* Right Col (260:15052) - a hairline, 24px, then the 183px image column. */
+.mega-media { flex: 0 0 auto; width: 207px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-left: 1px solid var(--nav-border); padding-left: 24px; }
+/* Mask group (260:15055): a 100px circle cut out of a 136x182 photo. */
+.mega-photo { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.mega-photo img { position: absolute; left: -27px; top: -23px; width: 136px; height: 182px; object-fit: cover; display: block; }
+.mega-caption { font-size: 16px; line-height: 24px; color: var(--nav-chip-fg); text-align: center; }
 
 @media (max-width: 860px) {
-  .megamenu { left: 0; transform: none; max-width: calc(100vw - 32px); }
+  .megamenu { max-width: calc(100vw - 32px); }
   .mega-media { display: none; }
 }
 
 /* Avatar + settings (231:2161) */
-.pillnav-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.pillnav-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
 .pillnav-avatar, .pillnav-settings { width: 24px; height: 24px; border-radius: 24px; background: var(--nav-chip-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .pillnav-avatar { color: var(--nav-chip-fg); font-size: 12px; font-weight: 600; line-height: 16px; }
 .pillnav-settings { border: none; padding: 0; cursor: pointer; }
@@ -140,8 +163,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .today-btn.hidden { display: none; }
 .tools-right { display: flex; align-items: center; gap: 16px; }
 .view-toggle { display: flex; align-items: center; justify-content: space-between; gap: 2px; background: var(--light-bg); border-radius: 8px; padding: 2px; width: 185px; }
-.view-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 27px; padding: 0 12px; border: none; background: none; border-radius: 6px; font-family: inherit; font-size: 14px; line-height: 1; color: var(--tertiary); cursor: pointer; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05)); }
-.view-tab.active { background: #fff; color: var(--main-dark); font-weight: 600; }
+.view-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 27px; padding: 0 12px; border: none; background: none; border-radius: 6px; font-family: inherit; font-size: 14px; line-height: 1; color: var(--tertiary); cursor: pointer; }
+.view-tab.active { background: #fff; color: var(--main-dark); font-weight: 600; box-shadow: var(--shadow-toggle); }
 .add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; background: var(--tertiary); border: none; border-radius: 4px; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .add-btn svg { display: block; width: 16px; height: 16px; }
 
@@ -360,7 +383,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .split .unit.post { border-left: 1px solid #CBD5E1; }
 .seg2 { background: #F1F5F9; border-radius: 8px; padding: 2px; display: flex; gap: 2px; }
 .seg2 button { flex: 1 1 0; min-width: 0; padding: 8px 0; border: none; background: none; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748B; cursor: pointer; }
-.seg2 button.active { background: #fff; color: #1E293B; font-weight: 600; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05)); }
+.seg2 button.active { background: #fff; color: #1E293B; font-weight: 600; box-shadow: var(--shadow-toggle); }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
 .toggle-row .t-title { font-size: 16px; font-weight: 600; color: var(--text-secondary); }
 .toggle-row .t-sub { font-size: 12px; color: #64748B; margin-top: 2px; }
@@ -423,71 +446,70 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients" data-goto="petlist">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-clients" role="group" aria-label="Clients">
             <div class="mega-links">
-              <button class="mega-link"><span class="t">Add New Client</span><span class="d">Set up a new pawrent and their pets.</span></button>
-              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, vet records and signed forms.</span></button>
-              <button class="mega-link"><span class="t">Keys</span><span class="d">Which keys you hold, and who has them.</span></button>
-              <button class="mega-link" data-page="petlist"><span class="t">Pet List</span><span class="d">Every pet you look after, with breed and owner.</span></button>
-              <button class="mega-link"><span class="t">Vet List</span><span class="d">Vet contacts for each pet, for emergencies.</span></button>
+              <button class="mega-link"><span class="t">Add New Client</span><span class="d">Set up a new pawrent and their pets</span></button>
+              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, vet records and signed forms</span></button>
+              <button class="mega-link"><span class="t">Keys</span><span class="d">Which keys you hold, and who has them</span></button>
+              <button class="mega-link" data-page="petlist"><span class="t">Pet List</span><span class="d">Every pet you look after, with breed and owner</span></button>
+              <button class="mega-link"><span class="t">Vet List</span><span class="d">Vet contacts for each pet, for emergencies</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
         <div class="pillnav-item" data-menu="schedule">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-schedule" data-goto="calendar">Schedule <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-schedule" role="group" aria-label="Schedule">
             <div class="mega-links">
-              <button class="mega-link" data-page="calendar"><span class="t">Calendar</span><span class="d">Month, week and day views of every booking.</span></button>
-              <button class="mega-link"><span class="t">Daily Summary</span><span class="d">What is happening today, at a glance.</span></button>
-              <button class="mega-link"><span class="t">Time Off</span><span class="d">Holidays and days the business is closed.</span></button>
-              <button class="mega-link"><span class="t">My Schedule</span><span class="d">Only the bookings assigned to you.</span></button>
+              <button class="mega-link" data-page="calendar"><span class="t">Calendar</span><span class="d">Month, week and day views of every booking</span></button>
+              <button class="mega-link"><span class="t">Daily summary</span><span class="d">What is happening today</span></button>
+              <button class="mega-link"><span class="t">Time off</span><span class="d">Set your holidays / block time off</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
         <div class="pillnav-item" data-menu="invoice">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-invoice" data-goto="invoicing">Invoice <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-invoice" role="group" aria-label="Invoice">
             <div class="mega-links">
-              <button class="mega-link" data-page="invoicing"><span class="t">Invoices</span><span class="d">Every invoice raised, paid and unpaid.</span></button>
-              <button class="mega-link"><span class="t">Bulk Invoicing</span><span class="d">Bill a whole month of walks in one go.</span></button>
+              <button class="mega-link" data-page="invoicing"><span class="t">Invoices</span><span class="d">Every invoice raised, paid and unpaid</span></button>
+              <button class="mega-link"><span class="t">Bulk Invoicing</span><span class="d">Bill a whole month of walks in one go</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
         <div class="pillnav-item" data-menu="staff">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-staff" data-goto="staff">Staff <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-staff" role="group" aria-label="Staff">
             <div class="mega-links">
-              <button class="mega-link" data-page="staff"><span class="t">Staff List</span><span class="d">Everyone on the team and what they cover.</span></button>
-              <button class="mega-link"><span class="t">Add new Staff</span><span class="d">Add a walker, groomer or sitter.</span></button>
-              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, right to work and certificates.</span></button>
-              <button class="mega-link"><span class="t">Happiness</span><span class="d">How the team is feeling, week to week.</span></button>
-              <button class="mega-link"><span class="t">Pay Center</span><span class="d">Run pay for the whole team.</span></button>
-              <button class="mega-link"><span class="t">My Pay</span><span class="d">Your own hours and payslips.</span></button>
+              <button class="mega-link" data-page="staff"><span class="t">Staff List</span><span class="d">Everyone on the team and what they cover</span></button>
+              <button class="mega-link"><span class="t">Add new Staff</span><span class="d">Add a walker, groomer or sitter</span></button>
+              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, right to work and certificates</span></button>
+              <button class="mega-link"><span class="t">Happiness</span><span class="d">How the team is feeling, week to week</span></button>
+              <button class="mega-link"><span class="t">Pay Center</span><span class="d">Run pay for the whole team</span></button>
+              <button class="mega-link"><span class="t">My Pay</span><span class="d">Your own hours and payslips</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
         <div class="pillnav-item" data-menu="services">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-services" data-goto="services">Services <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-services" role="group" aria-label="Services">
             <div class="mega-links">
-              <button class="mega-link" data-page="services"><span class="t">Manage Services</span><span class="d">The services you offer, with price and duration.</span></button>
-              <button class="mega-link"><span class="t">Package</span><span class="d">Bundles of visits sold at a set price.</span></button>
+              <button class="mega-link" data-page="services"><span class="t">Manage Services</span><span class="d">The services you offer, with price and duration</span></button>
+              <button class="mega-link"><span class="t">Package</span><span class="d">Bundles of visits sold at a set price</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
         <div class="pillnav-item" data-menu="reports">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-reports">Reports <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-reports" role="group" aria-label="Reports">
             <div class="mega-links">
-              <button class="mega-link"><span class="t">Financial</span><span class="d">Revenue, unpaid invoices and takings.</span></button>
-              <button class="mega-link"><span class="t">Schedule</span><span class="d">How full the diary is over time.</span></button>
-              <button class="mega-link"><span class="t">Staff &amp; Clients</span><span class="d">Who is busiest, and who books most.</span></button>
-              <button class="mega-link"><span class="t">Time</span><span class="d">Hours worked across the team.</span></button>
+              <button class="mega-link"><span class="t">Financial</span><span class="d">Revenue, unpaid invoices and takings</span></button>
+              <button class="mega-link"><span class="t">Schedule</span><span class="d">How full the diary is over time</span></button>
+              <button class="mega-link"><span class="t">Staff &amp; Clients</span><span class="d">Who is busiest, and who books most</span></button>
+              <button class="mega-link"><span class="t">Time</span><span class="d">Hours worked across the team</span></button>
             </div>
-            <div class="mega-media"><img src="assets/menu-placeholder.svg" width="200" height="150" alt="" /></div>
+            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
           </div>
         </div>
       </div>
@@ -1411,18 +1433,27 @@ function closeMenus(except) {
   navItems.forEach(function (item) {
     if (item === except) return;
     item.querySelector('.megamenu').classList.remove('open');
-    item.querySelector('.pillnav-link').setAttribute('aria-expanded', 'false');
+    const btn = item.querySelector('.pillnav-link');
+    btn.setAttribute('aria-expanded', 'false');
+    const chev = btn.querySelector('.chev');
+    if (chev) chev.src = 'assets/expand_more.svg';
   });
 }
 
-// Keep a panel inside the window when its link sits near an edge.
-function nudgeIntoView(panel) {
-  panel.style.transform = '';
-  panel.style.left = '';
-  const r = panel.getBoundingClientRect();
-  const margin = 16;
-  if (r.left < margin) panel.style.transform = 'translateX(' + Math.round(margin - r.left - r.width / 2) + 'px)';
-  else if (r.right > innerWidth - margin) panel.style.transform = 'translateX(' + Math.round(innerWidth - margin - r.right - r.width / 2) + 'px)';
+// The panel is a wide slab centred under the link group, as in the frame -
+// not tucked under its own link. It stays a child of its nav item so the
+// pointer never leaves the item on the way down to it.
+function positionMenu(panel) {
+  panel.style.left = '0px';
+  const item = panel.closest('.pillnav-item');
+  const links = document.querySelector('.pillnav-links');
+  const itemRect = item.getBoundingClientRect();
+  const linksRect = links.getBoundingClientRect();
+  const w = panel.offsetWidth;
+  const margin = 24;
+  let left = linksRect.left + (linksRect.width - w) / 2;
+  left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+  panel.style.left = Math.round(left - itemRect.left) + 'px';
 }
 
 function openMenu(item) {
@@ -1430,8 +1461,11 @@ function openMenu(item) {
   closeMenus(item);
   const panel = item.querySelector('.megamenu');
   panel.classList.add('open');
-  item.querySelector('.pillnav-link').setAttribute('aria-expanded', 'true');
-  nudgeIntoView(panel);
+  const btn = item.querySelector('.pillnav-link');
+  btn.setAttribute('aria-expanded', 'true');
+  const chev = btn.querySelector('.chev');
+  if (chev) chev.src = 'assets/expand_less.svg';
+  positionMenu(panel);
 }
 
 function toggleMenu(item) {
@@ -1468,6 +1502,8 @@ navItems.forEach(function (item) {
     if (!item.contains(e.relatedTarget)) {
       item.querySelector('.megamenu').classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
+      const chev = btn.querySelector('.chev');
+      if (chev) chev.src = 'assets/expand_more.svg';
     }
   });
 
@@ -1477,6 +1513,12 @@ navItems.forEach(function (item) {
       if (e.key === 'ArrowUp')   { e.preventDefault(); (all[i - 1] || all[all.length - 1]).focus(); }
     });
   });
+});
+
+// The panel is centred on the link group, so a resize moves it.
+window.addEventListener('resize', function () {
+  const open = document.querySelector('.megamenu.open');
+  if (open) positionMenu(open);
 });
 
 overlay.addEventListener('click', function (e) {
