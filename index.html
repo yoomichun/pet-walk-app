@@ -75,7 +75,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* ---- Mega-menu panels ---- */
 .pillnav-item { position: relative; display: flex; align-items: center; }
 .pillnav-link[aria-expanded="true"] { color: var(--nav-link-active); }
-.pillnav-link .chev { display: block; transition: transform 0.15s; }
+.pillnav-link .chev { display: block; padding: 6px; margin: -6px; box-sizing: content-box; transition: transform 0.15s; }
 .pillnav-link[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
 .megamenu {
@@ -87,6 +87,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   width: max-content; max-width: min(560px, calc(100vw - 48px));
 }
 .megamenu.open { display: flex; }
+/* Bridges the gap between the link and the panel. It is a child of the item,
+   so crossing it never counts as leaving the hover zone. */
+.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
 .mega-links { display: flex; flex-direction: column; gap: 2px; min-width: 260px; flex: 1 1 auto; }
 .mega-link { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
 .mega-link .t { font-size: 14px; font-weight: 600; color: var(--brand-bark); }
@@ -417,7 +420,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       <div class="pillnav-links">
         <button class="pillnav-link" data-page="dashboard">Home</button>
         <div class="pillnav-item" data-menu="clients">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients" data-goto="petlist">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-clients" role="group" aria-label="Clients">
             <div class="mega-links">
               <button class="mega-link"><span class="t">Add New Client</span><span class="d">Set up a new pawrent and their pets.</span></button>
@@ -430,7 +433,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           </div>
         </div>
         <div class="pillnav-item" data-menu="schedule">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-schedule">Schedule <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-schedule" data-goto="calendar">Schedule <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-schedule" role="group" aria-label="Schedule">
             <div class="mega-links">
               <button class="mega-link" data-page="calendar"><span class="t">Calendar</span><span class="d">Month, week and day views of every booking.</span></button>
@@ -442,7 +445,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           </div>
         </div>
         <div class="pillnav-item" data-menu="invoice">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-invoice">Invoice <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-invoice" data-goto="invoicing">Invoice <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-invoice" role="group" aria-label="Invoice">
             <div class="mega-links">
               <button class="mega-link" data-page="invoicing"><span class="t">Invoices</span><span class="d">Every invoice raised, paid and unpaid.</span></button>
@@ -452,7 +455,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           </div>
         </div>
         <div class="pillnav-item" data-menu="staff">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-staff">Staff <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-staff" data-goto="staff">Staff <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-staff" role="group" aria-label="Staff">
             <div class="mega-links">
               <button class="mega-link" data-page="staff"><span class="t">Staff List</span><span class="d">Everyone on the team and what they cover.</span></button>
@@ -466,7 +469,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           </div>
         </div>
         <div class="pillnav-item" data-menu="services">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-services">Services <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-services" data-goto="services">Services <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-services" role="group" aria-label="Services">
             <div class="mega-links">
               <button class="mega-link" data-page="services"><span class="t">Manage Services</span><span class="d">The services you offer, with price and duration.</span></button>
@@ -1392,7 +1395,19 @@ document.querySelectorAll('[data-page]').forEach(function (el) {
 // and close on outside click, on Escape and when focus leaves the item.
 const navItems = [...document.querySelectorAll('.pillnav-item')];
 
+// Closing is deferred so a brief slip off the link or panel does not shut
+// the menu mid-reach. Any re-entry cancels the pending close.
+let menuCloseTimer = null;
+
+function cancelClose() { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
+
+function scheduleClose() {
+  cancelClose();
+  menuCloseTimer = setTimeout(function () { closeMenus(); }, 200);
+}
+
 function closeMenus(except) {
+  cancelClose();
   navItems.forEach(function (item) {
     if (item === except) return;
     item.querySelector('.megamenu').classList.remove('open');
@@ -1411,6 +1426,7 @@ function nudgeIntoView(panel) {
 }
 
 function openMenu(item) {
+  cancelClose();
   closeMenus(item);
   const panel = item.querySelector('.megamenu');
   panel.classList.add('open');
@@ -1426,10 +1442,17 @@ function toggleMenu(item) {
 navItems.forEach(function (item) {
   const btn = item.querySelector('.pillnav-link');
 
-  item.addEventListener('mouseenter', function () { openMenu(item); });
-  item.addEventListener('mouseleave', function () { closeMenus(); });
+  item.addEventListener('mouseenter', function () { cancelClose(); openMenu(item); });
+  item.addEventListener('mouseleave', scheduleClose);
 
-  btn.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(item); });
+  // The link itself navigates; the chevron opens the menu.
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (e.target.closest('.chev')) { toggleMenu(item); return; }
+    const page = btn.dataset.goto;
+    if (page) { showPage(page); closeMenus(); }
+    else { toggleMenu(item); }
+  });
 
   btn.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') {
