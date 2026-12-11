@@ -149,7 +149,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   .pillnav-links { flex-wrap: wrap; }
 }
 
-/* ===== Dashboard (267:15065) =============================================
+/* ===== Home (267:15065) =============================================
    Three stat cards, the quick-action row, then a 778/494 module grid with
    Today's schedule and To do today side by side and Notifications beneath.
    Every figure is read from DATA - nothing here is written by hand. */
@@ -537,10 +537,10 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   <!-- ===== Top nav (231:2156) ===== -->
   <div class="topnav-wrap">
     <nav class="pillnav" aria-label="Main">
-      <button class="pillnav-brand" data-page="dashboard" aria-label="Barked and Booked, go to dashboard">barked <span class="and">and</span> booked</button>
+      <button class="pillnav-brand" data-page="home" aria-label="Barked and Booked, go to Home">barked <span class="and">and</span> booked</button>
 
       <div class="pillnav-links">
-        <button class="pillnav-link" data-page="dashboard">Home</button>
+        <button class="pillnav-link" data-page="home">Home</button>
         <div class="pillnav-item" data-menu="clients">
           <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients" data-goto="petlist">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
           <div class="megamenu" id="menu-clients" role="group" aria-label="Clients">
@@ -706,7 +706,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
     </div>
 
     <!-- ===== DASHBOARD ===== -->
-    <div class="page" id="page-dashboard">
+    <div class="page" id="page-home">
       <div class="dash-body">
         <div class="dash-page">
 
@@ -1110,7 +1110,7 @@ const SERVICES = {
 };
 
 // ===== Shared sample data =================================================
-// One source for every figure on the dashboard and in the notifications
+// One source for every figure on the Home page and in the notifications
 // panel. It is generated once from a fixed seed, so a reload always shows
 // the same thing, and it is anchored on today's real date, so "today" means
 // today. Nothing downstream writes a count or a sentence by hand.
@@ -1304,7 +1304,7 @@ const DATA = (function () {
 })();
 
 // One booking list drives all three views, and it is the same list the
-// dashboard counts. Times are minutes from midnight so the week grid can
+// Home page counts. Times are minutes from midnight so the week grid can
 // position and size blocks; all-day bookings repeat across the days they
 // cover.
 const bookings = DATA.bookings;
@@ -1604,23 +1604,78 @@ function renderDay() {
 
 // ---- View switching ----
 let currentView = 'month';
-let currentPage = 'calendar';
+let currentPage = 'home';
 
-// The current screen lives in the URL hash so a refresh lands back where you
-// were, e.g. #calendar/week/2026-09-17 or #services. replaceState is used so
-// this does not fill the history with an entry per click.
-function writeHash() {
-  let h = currentPage;
+// ---- Routing -------------------------------------------------------------
+// Clean paths, no hash: "/" is Home, everything else is a slug, and the
+// calendar carries its view and date as extra segments
+// (/schedule/week/2026-09-17). The History API drives it, so the browser's
+// own back and forward buttons work; Vercel rewrites every path to this
+// file, so a deep link or a refresh lands here rather than on a 404.
+const ROUTES = {
+  home:      '',
+  calendar:  'schedule',
+  petlist:   'clients',
+  invoicing: 'invoices',
+  staff:     'staff',
+  services:  'services'
+};
+const PAGE_BY_SLUG = { '': 'home' };
+Object.keys(ROUTES).forEach(function (page) { PAGE_BY_SLUG[ROUTES[page]] = page; });
+
+// Served from a folder rather than a host root (opening index.html locally),
+// everything hangs off that folder instead of "/".
+const BASE = /\/index\.html$/.test(location.pathname)
+  ? location.pathname.replace(/\/index\.html$/, '') : '';
+
+let routing = false;    // true while a popstate or the first load is applied
+let pushNext = false;   // the next URL change is a new history entry
+
+function routePath() {
+  let p = ROUTES[currentPage] || '';
   if (currentPage === 'calendar') {
     const d = new Date(currentDate.getFullYear(), currentDate.getMonth(), selectedDay);
-    h += '/' + currentView + '/' + formatDateKey(d);
+    p += (p ? '/' : '') + currentView + '/' + formatDateKey(d);
   }
-  history.replaceState(null, '', '#' + h);
+  return (BASE || '') + '/' + p;
 }
 
-function applyHash() {
-  const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-  const page = document.getElementById('page-' + parts[0]) ? parts[0] : 'calendar';
+// Page changes push; moving around inside the calendar only replaces, so a
+// month of clicking does not bury the previous page in history.
+function syncUrl() {
+  if (routing) { pushNext = false; return; }
+  const url = routePath() + location.search;
+  if (url !== location.pathname + location.search) {
+    if (pushNext) history.pushState(null, '', url);
+    else history.replaceState(null, '', url);
+  }
+  pushNext = false;
+}
+
+// Bookmarks from the hash days (#dashboard, #calendar/week/2026-09-17).
+const LEGACY_PAGES = { dashboard: 'home', home: 'home', calendar: 'calendar',
+                       petlist: 'petlist', invoicing: 'invoicing',
+                       staff: 'staff', services: 'services' };
+
+function redirectLegacyHash() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return;
+  const parts = raw.split('/').filter(Boolean);
+  const page = LEGACY_PAGES[parts[0]] || 'home';
+  let path = ROUTES[page];
+  if (page === 'calendar' && parts.length > 1) path += '/' + parts.slice(1).join('/');
+  history.replaceState(null, '', (BASE || '') + '/' + path + location.search);
+}
+
+function applyRoute() {
+  routing = true;
+  let path = location.pathname;
+  if (BASE && path.indexOf(BASE) === 0) path = path.slice(BASE.length);
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 'index.html') parts.shift();
+
+  // An unknown slug is not an error here - it lands on Home.
+  const page = PAGE_BY_SLUG[parts[0] || ''] || 'home';
 
   if (page === 'calendar') {
     if (parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
@@ -1638,6 +1693,8 @@ function applyHash() {
 
   showPage(page);
   if (page === 'calendar') setView(currentView);
+  routing = false;
+  syncUrl();              // canonicalise, without adding an entry
 }
 
 function setView(view) {
@@ -1649,6 +1706,7 @@ function setView(view) {
   });
   // Week runs full width; month and day keep the agenda panel.
   document.querySelector('.cal-split').classList.toggle('no-agenda', view === 'week');
+  pushNext = true;
   renderCrumbs();
   renderView();
 }
@@ -1673,7 +1731,7 @@ function renderView() {
   else renderDay();
 
   if (currentView !== 'week') renderAgenda();
-  writeHash();
+  syncUrl();
 }
 
 function changeMonth(direction) {
@@ -1738,9 +1796,10 @@ function showPage(page) {
   }
 
   renderCrumbs();
-  if (page === 'dashboard') renderDashboard();
+  pushNext = true;
+  if (page === 'home') renderHome();
   if (page === 'calendar') renderView();
-  else writeHash();
+  else syncUrl();
 }
 
 document.querySelectorAll('[data-page]').forEach(function (el) {
@@ -2078,7 +2137,7 @@ document.addEventListener('keydown', function (e) {
   if (openItem) { closeMenus(); openItem.querySelector('.pillnav-link').focus(); }
 });
 
-// ===== Dashboard ==========================================================
+// ===== Home ===============================================================
 // Everything below reads DATA. The only literals are the task wording and
 // the column headings.
 const DASH_ROWS = 5;                 // rows shown before "View all" appears
@@ -2157,7 +2216,7 @@ function setViewAll(btn, total, label) {
   }
 }
 
-function renderDashboard() {
+function renderHome() {
   const f = dashFigures();
 
   const rev = money(f.revenue), up = money(f.unpaid);
@@ -2269,15 +2328,15 @@ bellBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleNoti
 notifPanel.addEventListener('click', function (e) { e.stopPropagation(); });
 document.getElementById('notif-all').addEventListener('click', function () {
   closeNotifPanel();
-  showPage('dashboard');
+  showPage('home');
 });
 
 // ---- Back button + breadcrumbs -------------------------------------------
 // showPage() does not touch browser history, so the trail is kept here. Any
-// page not listed still gets Dashboard / <name>, so a new page is never
+// page not listed still gets Home / <name>, so a new page is never
 // left without a way out.
 const PAGE_INFO = {
-  dashboard: { title: 'Dashboard', section: null },
+  home:      { title: 'Home', section: null },
   calendar:  { title: 'Calendar',      section: { label: 'Schedule', page: 'calendar' } },
   petlist:   { title: 'Pet List',      section: { label: 'Clients',  page: 'petlist' } },
   invoicing: { title: 'Invoices',      section: { label: 'Invoice',  page: 'invoicing' } },
@@ -2298,8 +2357,8 @@ function pageTitle(page) {
 // [{ label, go }] - the last entry is the current page and never links.
 function crumbTrail() {
   const info = PAGE_INFO[currentPage];
-  const trail = [{ label: 'Dashboard', go: function () { showPage('dashboard'); } }];
-  if (currentPage === 'dashboard') return trail;
+  const trail = [{ label: 'Home', go: function () { showPage('home'); } }];
+  if (currentPage === 'home') return trail;
   if (info && info.section) {
     const sec = info.section;
     trail.push({ label: sec.label, go: function () { showPage(sec.page); } });
@@ -2315,7 +2374,7 @@ function crumbTrail() {
 
 function renderCrumbs() {
   const bar = document.getElementById('crumbbar');
-  if (currentPage === 'dashboard') { bar.hidden = true; return; }
+  if (currentPage === 'home') { bar.hidden = true; return; }
   bar.hidden = false;
   const trail = crumbTrail();
   const host = document.getElementById('crumbs');
@@ -2334,18 +2393,20 @@ function renderCrumbs() {
 function goBack() {
   const prev = navStack.pop();
   navGoingBack = true;
-  showPage(prev && prev !== currentPage ? prev : 'dashboard');
+  showPage(prev && prev !== currentPage ? prev : 'home');
   navGoingBack = false;
 }
 
 document.getElementById('crumb-back').addEventListener('click', goBack);
 
-window.addEventListener('hashchange', applyHash);
+// The browser's own back and forward buttons land here.
+window.addEventListener('popstate', applyRoute);
 
 document.addEventListener('DOMContentLoaded', function () {
   renderLegend();
   renderNotifPanel();
-  applyHash();
+  redirectLegacyHash();
+  applyRoute();
 });
 </script>
 </body>
