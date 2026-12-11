@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Manrope:wght@600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Manrope:wght@400;600&display=swap" />
 <style>
 /* ---- Design tokens (from Figma variables, file nIPAiPDkFj7qW1NzsHCbKx) ---- */
 :root {
@@ -38,7 +38,9 @@
   --nav-border: #DFE1E6;       /* borders/border - mega-menu divider */
   --nav-link: #54485F;         /* action/primary/default */
   --nav-link-active: #89789A;  /* action/primary/hover + pressed */
-  --nav-chip-bg: #FFFAE7;      /* ad-hoc/inverted - avatar + settings */
+  --action-primary: #6B577D;   /* action/primary/default - quick actions */
+  --inverted: #FFFAE7;         /* primary/inverted - text and icons on those */
+  --badge-red: #C22E1A;        /* action/error/default - the unread dot */
   --nav-chip-fg: #6B577D;      /* ad-hoc/primary */
   --nav-height: 64px;
   --nav-radius: 999px;
@@ -134,10 +136,10 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 /* Avatar + settings (231:2161) */
 .pillnav-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
-.pillnav-avatar, .pillnav-settings { width: 24px; height: 24px; border-radius: 24px; background: var(--nav-chip-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.pillnav-avatar { color: var(--nav-chip-fg); font-size: 12px; font-weight: 600; line-height: 16px; }
-.pillnav-settings { border: none; padding: 0; cursor: pointer; }
-.pillnav-settings img { display: block; }
+.pillnav-avatar, .pillnav-chip { width: 24px; height: 24px; border-radius: 24px; background: var(--brand-book); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pillnav-avatar { color: var(--inverted); font-size: 12px; font-weight: 600; line-height: 16px; }
+.pillnav-chip { border: none; padding: 0; cursor: pointer; position: relative; }
+.pillnav-chip img { display: block; }
 
 /* No narrow-screen widening: the pill stays 80% at every size. Below the
    point where even the shrunken type fits, the links wrap inside the pill
@@ -145,6 +147,87 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 @media (max-width: 860px) {
   .pillnav { height: auto; padding: 14px 16px; border-radius: 24px; flex-wrap: wrap; justify-content: center; }
   .pillnav-links { flex-wrap: wrap; }
+}
+
+/* ===== Dashboard (267:15065) =============================================
+   Three stat cards, the quick-action row, then a 778/494 module grid with
+   Today's schedule and To do today side by side and Notifications beneath.
+   Every figure is read from DATA - nothing here is written by hand. */
+.dash-body { flex: 1; overflow: auto; background: #fff; padding: 0 var(--page-inset) 24px; }
+.dash-page { background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 40px; }
+
+.dash-cards { display: flex; gap: 24px; align-items: stretch; }
+.dash-card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); overflow: hidden; }
+.dash-card-label { font-size: 16px; line-height: 28px; color: var(--brand-book); white-space: nowrap; }
+.dash-amount { display: flex; align-items: flex-start; }
+.dash-big { font-family: var(--font-brand); font-weight: 400; font-size: 48px; line-height: 1.1; color: var(--brand-bark); white-space: nowrap; }
+.dash-cents { padding-top: 12px; font-size: 16px; line-height: 28px; color: var(--brand-bark); }
+.dash-see { display: flex; align-items: center; gap: 8px; padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--nav-link-active); cursor: pointer; }
+.dash-see img { display: block; }
+
+.dash-quick { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.dash-quick-title { font-family: var(--font-brand); font-size: 18px; font-weight: 600; line-height: 1; color: var(--nav-link-active); }
+.dash-quick-row { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.qa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: 999px; background: var(--action-primary); color: var(--inverted); font-family: inherit; font-size: 14px; line-height: 24px; cursor: pointer; white-space: nowrap; }
+.qa img { display: block; }
+
+.dash-modules { display: grid; grid-template-columns: minmax(0, 778fr) minmax(0, 494fr); column-gap: 24px; row-gap: 40px; }
+.dash-mod { display: flex; flex-direction: column; gap: 24px; padding: 24px; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); overflow: hidden; min-width: 0; }
+.dash-mod-wide { grid-column: 1 / span 2; }
+.dash-mod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dash-mod-title { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: 1; color: var(--brand-bark); }
+.dash-mod-date { display: flex; align-items: center; gap: 16px; font-size: 14px; line-height: 24px; color: var(--brand-bark); white-space: nowrap; }
+.dash-mod-date img { display: block; }
+
+/* Table + "View all" (312:6877). Rows are a fixed height and the body always
+   reserves DASH_ROWS of them, so the card does not resize with the data. */
+.dash-tv { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.dtbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.dtbl th { height: 44px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; font-weight: 600; line-height: 1; color: var(--text-secondary); white-space: nowrap; }
+.dtbl td { height: 48px; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dtbl tr.spacer td { border-bottom-color: transparent; }
+.dtbl .mid { text-align: center; }
+.dtbl .arrow { width: 78px; }
+.dtbl .arrow img { display: block; }
+.dtbl tr.go { cursor: pointer; }
+.dtbl tr.go:hover td { background: #FAF8FC; }
+.dash-badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 12px; background: #E6F4EA; color: #137333; font-size: 12px; font-weight: 600; line-height: 1; }
+.dash-viewall { padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--link); cursor: pointer; }
+.dash-viewall[hidden] { display: none; }
+
+/* To do today (312:6739) - one row per task, each with its real count. */
+.dash-todo { display: flex; flex-direction: column; width: 100%; }
+.todo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 16px 24px; background: none; border: none; border-bottom: 1px solid var(--border); font-family: inherit; text-align: left; cursor: pointer; }
+.todo-row .txt { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.todo-row .label { font-size: 14px; line-height: 24px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-row img { display: block; flex-shrink: 0; }
+.todo-count { display: inline-flex; align-items: center; justify-content: center; padding: 0 5.5px; min-width: 20px; border-radius: 32px; background: #D1C4DE; color: var(--brand-bark); font-size: 12px; line-height: 16px; }
+.todo-row.off { cursor: default; }
+.todo-row.off .label { color: #D1C4DE; }
+
+/* ---- Notifications panel in the nav ----
+   Hangs 6px below the bar like the mega-menus, with the same invisible
+   bridge so the pointer can reach it. */
+.pillnav-bell { position: relative; display: flex; align-items: center; }
+.pillnav-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 999px; background: var(--badge-red); border: 2px solid #fff; box-sizing: content-box; }
+.pillnav-dot[hidden] { display: none; }
+.notif-panel { position: absolute; top: calc(100% + 26px); right: 0; z-index: 70; display: none; width: 380px; max-width: calc(100vw - 2 * var(--nav-inset)); padding: 8px 0; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); }
+.notif-panel.open { display: block; }
+.notif-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -26px; height: 26px; }
+.notif-head { padding: 8px 16px; font-family: var(--font-brand); font-size: 16px; font-weight: 400; color: var(--brand-bark); }
+.notif-list { max-height: 320px; overflow: auto; }
+.notif-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 16px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
+.notif-item:hover, .notif-item:focus-visible { background: #FAF8FC; outline: none; }
+.notif-item .when { font-size: 12px; line-height: 16px; color: var(--nav-link-active); }
+.notif-item .what { font-size: 14px; line-height: 20px; color: var(--text-main); white-space: normal; }
+.notif-item.unread .what { font-weight: 600; }
+.notif-empty { padding: 10px 16px; font-size: 14px; color: var(--text-secondary); }
+.notif-all { display: block; width: 100%; padding: 10px 16px; background: none; border: none; border-top: 1px solid var(--border); font-family: inherit; font-size: 14px; line-height: 24px; color: var(--link); text-align: left; cursor: pointer; }
+
+@media (max-width: 1100px) {
+  .dash-modules { grid-template-columns: minmax(0, 1fr); }
+  .dash-mod-wide { grid-column: 1; }
+  .dash-cards { flex-wrap: wrap; }
 }
 
 .shell { flex: 1; display: flex; overflow: hidden; }
@@ -518,8 +601,19 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       </div>
       <div class="pillnav-right">
         <div class="pillnav-avatar" title="AH">AH</div>
-        <button class="pillnav-settings" aria-label="Settings">
-          <img src="assets/settings.svg" width="16" height="16" alt="" aria-hidden="true" />
+        <div class="pillnav-bell">
+          <button class="pillnav-chip" id="bell-btn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+            <img src="assets/notifications.svg" width="16" height="16" alt="" aria-hidden="true" />
+            <span class="pillnav-dot" id="bell-dot" hidden></span>
+          </button>
+          <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
+            <p class="notif-head">Notifications</p>
+            <div class="notif-list" id="notif-list"></div>
+            <button class="notif-all" id="notif-all">View all</button>
+          </div>
+        </div>
+        <button class="pillnav-chip" aria-label="Settings">
+          <img src="assets/settings-inverted.svg" width="16" height="16" alt="" aria-hidden="true" />
         </button>
       </div>
     </nav>
@@ -593,34 +687,69 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
     <!-- ===== DASHBOARD ===== -->
     <div class="page" id="page-dashboard">
-      <div class="topbar">
-        <div class="topbar-left"><div class="page-title">Dashboard</div></div>
-        <button class="add-btn" onclick="openModal()"><i class="ti ti-plus"></i> Add New</button>
-      </div>
-      <div class="page-body">
-        <div class="stat-row">
-          <div class="stat"><div class="stat-label">Walks Today</div><div class="stat-value">8</div></div>
-          <div class="stat"><div class="stat-label">Active Clients</div><div class="stat-value">42</div></div>
-          <div class="stat"><div class="stat-label">Staff On Duty</div><div class="stat-value">3</div></div>
-          <div class="stat"><div class="stat-label">Unpaid Invoices</div><div class="stat-value teal">$1,240</div></div>
-        </div>
-        <div class="two-col">
-          <div class="card">
-            <h4>Today's Schedule</h4>
-            <div class="list-row"><span>09:00 &nbsp; Rex <span class="muted">(Sarah M.)</span></span><span class="tag walk">Walk</span></div>
-            <div class="list-row"><span>10:30 &nbsp; Milo <span class="muted">(Dan K.)</span></span><span class="tag grooming">Grooming</span></div>
-            <div class="list-row"><span>12:00 &nbsp; Luna <span class="muted">(Priya R.)</span></span><span class="tag boarding">Boarding</span></div>
-            <div class="list-row"><span>14:00 &nbsp; Bella <span class="muted">(Tom W.)</span></span><span class="tag walk">Walk</span></div>
-            <div class="list-row"><span>16:00 &nbsp; Max <span class="muted">(Ana L.)</span></span><span class="tag walk">Walk</span></div>
+      <div class="dash-body">
+        <div class="dash-page">
+
+          <div class="dash-cards">
+            <div class="dash-card">
+              <p class="dash-card-label">Revenue this month</p>
+              <div class="dash-amount"><span class="dash-big" id="dash-revenue">$0.</span><span class="dash-cents" id="dash-revenue-c">00</span></div>
+              <button class="dash-see" data-page="invoicing">See details <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+            </div>
+            <div class="dash-card">
+              <p class="dash-card-label">Unpaid Invoices</p>
+              <div class="dash-amount"><span class="dash-big" id="dash-unpaid">$0.</span><span class="dash-cents" id="dash-unpaid-c">00</span></div>
+              <button class="dash-see" data-page="invoicing">Get paid <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+            </div>
+            <div class="dash-card">
+              <p class="dash-card-label">Clients today</p>
+              <div class="dash-amount"><span class="dash-big" id="dash-clients">0</span></div>
+              <button class="dash-see" onclick="dashOpenCalendarToday()">Check who <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+            </div>
           </div>
-          <div class="card">
-            <h4>Needs Attention</h4>
-            <div class="list-row"><span>INV-1043 overdue 12 days</span><span class="tag unpaid">Unpaid</span></div>
-            <div class="list-row"><span>Coco - vaccination record expired</span><span class="muted">Clients</span></div>
-            <div class="list-row"><span>Jordan T. time-off request</span><span class="muted">Approvals</span></div>
-            <div class="list-row"><span>2 walks unassigned Thursday</span><span class="muted">Scheduling</span></div>
-            <div class="list-row"><span>Key #14 not returned</span><span class="muted">Keys</span></div>
+
+          <div class="dash-quick">
+            <p class="dash-quick-title">Quick actions</p>
+            <div class="dash-quick-row">
+              <button class="qa" onclick="openModal()">Add schedule <img src="assets/calendar_month.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="petlist">Add client <img src="assets/add.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="invoicing">Create invoice <img src="assets/payments.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="petlist">Send message <img src="assets/mail.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+            </div>
           </div>
+
+          <div class="dash-modules">
+            <section class="dash-mod">
+              <div class="dash-mod-head">
+                <h2 class="dash-mod-title">Today's schedule</h2>
+                <div class="dash-mod-date"><span id="dash-date"></span><img src="assets/calendar_month_24.svg" width="24" height="24" alt="" aria-hidden="true" /></div>
+              </div>
+              <div class="dash-tv">
+                <table class="dtbl" id="dash-schedule">
+                  <thead><tr><th style="width:110px">Time</th><th>Client</th><th>Owner</th><th>Notes</th><th class="mid" style="width:140px">Service</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <button class="dash-viewall" id="dash-schedule-all" onclick="dashOpenCalendarToday()" hidden></button>
+              </div>
+            </section>
+
+            <section class="dash-mod">
+              <h2 class="dash-mod-title">To do today</h2>
+              <div class="dash-todo" id="dash-todo"></div>
+            </section>
+
+            <section class="dash-mod dash-mod-wide">
+              <h2 class="dash-mod-title">Notifications</h2>
+              <div class="dash-tv">
+                <table class="dtbl" id="dash-notifs">
+                  <thead><tr><th style="width:200px">Time</th><th>Notification</th><th class="arrow"></th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <button class="dash-viewall" id="dash-notifs-all" hidden></button>
+              </div>
+            </section>
+          </div>
+
         </div>
       </div>
     </div>
@@ -960,31 +1089,205 @@ const SERVICES = {
   daycare:  { label: 'Daycare',  color: '#3F68D2', tint: '#F5F8FF' }
 };
 
-// One booking list drives all three views. Times are minutes from midnight so
-// the week grid can position and size blocks; all-day bookings carry a day
-// range instead and repeat across the days they cover.
-const bookings = [
-  { pet: 'Bo',      type: 'boarding', stamp: 'B',    day: 3,  allDay: true,
-    pawrent: 'Elena Reyes',   breed: 'Cavapoo',         memo: 'Crate at night. Bring the blue blanket, he will not settle without it.' },
-  { pet: 'Ginger',  type: 'walk',     stamp: 'W60',  day: 9,  start: 660, end: 720, label: 'Ginger - 1 hr walk',
-    pawrent: 'Dev Patel',     breed: 'Vizsla',          memo: 'High energy. Long loop through the park, avoid the main road.' },
-  { pet: 'Sunny',   type: 'boarding', stamp: 'B',    startDay: 13, endDay: 16, allDay: true,
-    pawrent: 'Georgia Allen', breed: 'Basenji',         memo: 'Eats twice a day, morning and evening, half a cup each time. Takes a joint supplement with dinner, it is in the labeled ziploc in his bag.' },
-  { pet: 'Rex',     type: 'walk',     stamp: 'W30',  day: 14, start: 540, end: 570,
-    pawrent: 'Priya Raman',   breed: 'German Shepherd', memo: 'Nervous around bikes. Keep to the quiet side streets before the school run.' },
-  { pet: 'Alice',   type: 'walk',     stamp: 'W30',  day: 15, start: 510, end: 540,
-    pawrent: 'Sarah Johnson', breed: 'Golden Doodle',   memo: 'Loves to sniff every mailbox on the block. Please avoid the dog park on Elm St, she gets overwhelmed by big groups.' },
-  { pet: 'Winston', type: 'walk',     stamp: 'W30',  day: 15, start: 750, end: 780,
-    pawrent: 'Mina Tanaka',   breed: 'Golden Retriever', memo: 'Pulls on the leash at the start. Treats are in the side pocket of his harness.' },
-  { pet: 'Bella',   type: 'dropin',   stamp: 'D30',  day: 16, start: 900, end: 930,
-    pawrent: 'Tom Whitfield', breed: 'Beagle',          memo: 'Shy at first but warms up fast with treats. Please check the water bowl, she tends to knock it over.' },
-  { pet: 'Bo',      type: 'daycare',  stamp: 'D1/2', day: 17, start: 600, end: 1020,
-    pawrent: 'Elena Reyes',   breed: 'Cavapoo',         memo: 'High energy, needs a good play session before he will settle down. Good with other dogs but resource guards toys.' },
-  { pet: 'Max',     type: 'dropin',   stamp: 'D30',  day: 22, start: 840, end: 870,
-    pawrent: 'Ana Lopes',     breed: 'Border Collie',   memo: 'Just a top-up of water and a quick garden break.' },
-  { pet: 'Pip',     type: 'daycare',  stamp: 'D1/2', day: 24, start: 480, end: 1080,
-    pawrent: 'Dev Patel',     breed: 'Whippet',         memo: 'Packed lunch is in the front pouch. Needs a quiet corner after about 2pm.' }
-];
+// ===== Shared sample data =================================================
+// One source for every figure on the dashboard and in the notifications
+// panel. It is generated once from a fixed seed, so a reload always shows
+// the same thing, and it is anchored on today's real date, so "today" means
+// today. Nothing downstream writes a count or a sentence by hand.
+const DATA = (function () {
+  const SEED = 20260914;
+
+  // mulberry32 - small, fast, and the same sequence every time.
+  function seeded(s) {
+    return function () {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rnd = seeded(SEED);
+  const pick = function (arr) { return arr[Math.floor(rnd() * arr.length)]; };
+  const DAY = 86400000;
+
+  const SERVICE_DEFS = {
+    'Walk 30':  { type: 'walk',     stamp: 'W30',  mins: 30,  price: 25 },
+    'Walk 60':  { type: 'walk',     stamp: 'W60',  mins: 60,  price: 40 },
+    'Drop-in':  { type: 'dropin',   stamp: 'D30',  mins: 30,  price: 22 },
+    'Boarding': { type: 'boarding', stamp: 'B',    allDay: true, price: 65 },
+    'Daycare':  { type: 'daycare',  stamp: 'D1/2', mins: 420, price: 48 }
+  };
+
+  // The client pool. `flag` is the care note shown in Today's schedule and is
+  // blank for most of them; `vax` is days from today until the rabies booster
+  // lapses, or null when there is nothing due.
+  const clients = [
+    { pet: 'Milo',    owner: 'Sarah M.',  species: 'Dog', breed: 'Border Terrier',      service: 'Walk 30',  flag: 'Meds at 12:30',              vax: null, memo: 'Pulls for the first block, then settles. Treats live in the hall drawer.' },
+    { pet: 'Luna',    owner: 'Priya R.',  species: 'Dog', breed: 'Labrador',            service: 'Boarding', flag: '',                           vax: 17,   memo: 'Sleeps in the crate. Half a cup morning and evening.' },
+    { pet: 'Rex',     owner: 'Tom W.',    species: 'Dog', breed: 'German Shepherd',     service: 'Walk 60',  flag: 'Nervous around bikes',       vax: null, memo: 'Keep to the quiet side streets before the school run.' },
+    { pet: 'Max',     owner: 'Ana L.',    species: 'Dog', breed: 'Border Collie',       service: 'Drop-in',  flag: '',                           vax: null, memo: 'Top up the water and a quick garden break.' },
+    { pet: 'Bella',   owner: 'Dev P.',    species: 'Dog', breed: 'Beagle',              service: 'Walk 30',  flag: 'Knocks the water bowl over', vax: null, memo: 'Shy at first but warms up fast with treats.' },
+    { pet: 'Ginger',  owner: 'Mina T.',   species: 'Dog', breed: 'Vizsla',              service: 'Walk 60',  flag: '',                           vax: null, memo: 'High energy. Long loop through the park, avoid the main road.' },
+    { pet: 'Bo',      owner: 'Elena R.',  species: 'Dog', breed: 'Cavapoo',             service: 'Daycare',  flag: 'Resource guards toys',       vax: null, memo: 'Good with other dogs, but put the toys away before pick-up.' },
+    { pet: 'Sunny',   owner: 'Georgia A.',species: 'Dog', breed: 'Basenji',             service: 'Boarding', flag: 'Joint supplement at dinner', vax: null, memo: 'Supplement is in the labelled ziploc in his bag.' },
+    { pet: 'Pip',     owner: 'Dev P.',    species: 'Dog', breed: 'Whippet',             service: 'Daycare',  flag: '',                           vax: 26,   memo: 'Needs a quiet corner after about 2pm.' },
+    { pet: 'Alice',   owner: 'Sarah J.',  species: 'Dog', breed: 'Golden Doodle',       service: 'Walk 30',  flag: '',                           vax: null, memo: 'Avoid the dog park on Elm St, she gets overwhelmed by big groups.' },
+    { pet: 'Winston', owner: 'Mina T.',   species: 'Dog', breed: 'Golden Retriever',    service: 'Walk 30',  flag: 'Treats in harness pocket',   vax: null, memo: 'Pulls on the leash at the start, fine after that.' },
+    { pet: 'Nori',    owner: 'Kenji O.',  species: 'Cat', breed: 'Russian Blue',        service: 'Drop-in',  flag: 'Insulin at 6pm',             vax: 8,    memo: 'Insulin is in the fridge door. She hides under the bed at first.' },
+    { pet: 'Pepper',  owner: 'Hana K.',   species: 'Cat', breed: 'Maine Coon',          service: 'Drop-in',  flag: '',                           vax: null, memo: 'Brush him if he lets you. Litter tray is in the utility room.' },
+    { pet: 'Olive',   owner: 'Ruth B.',   species: 'Cat', breed: 'British Shorthair',   service: 'Drop-in',  flag: 'Indoor only, mind the door',  vax: null, memo: 'Never let her past the front door. Wet food at lunchtime.' },
+    { pet: 'Duke',    owner: 'Marcus D.', species: 'Dog', breed: 'Boxer',               service: 'Walk 60',  flag: '',                           vax: 44,   memo: 'Strong on the lead. Harness, not the collar.' },
+    { pet: 'Poppy',   owner: 'Nadia F.',  species: 'Dog', breed: 'Cockapoo',            service: 'Walk 30',  flag: '',                           vax: null, memo: 'Will say hello to every person on the street.' },
+    { pet: 'Scout',   owner: 'Leo V.',    species: 'Dog', breed: 'Australian Shepherd', service: 'Daycare',  flag: 'Lunch in the front pouch',   vax: null, memo: 'Needs a job to do or he redecorates. Fetch works.' },
+    { pet: 'Juno',    owner: 'Clara W.',  species: 'Dog', breed: 'Shiba Inu',           service: 'Walk 30',  flag: '',                           vax: null, memo: 'Will not walk in the rain. Short loop is fine on wet days.' },
+    { pet: 'Finn',    owner: 'Omar S.',   species: 'Dog', breed: 'Springer Spaniel',    service: 'Boarding', flag: 'Crate at night',             vax: null, memo: 'Bring the blue blanket, he will not settle without it.' },
+    { pet: 'Mochi',   owner: 'Yuki A.',   species: 'Cat', breed: 'Siamese',             service: 'Drop-in',  flag: '',                           vax: 21,   memo: 'Very vocal. Likes the window seat and a brushed tail.' }
+  ];
+  clients.forEach(function (c, i) { c.id = i; });
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayDay = today.getDate();
+  const tomorrow = new Date(today.getTime() + DAY);
+  const tomorrowDay = tomorrow.getDate();
+
+  // ---- Bookings ----------------------------------------------------------
+  // Same record shape the calendar already reads, so month, week and day
+  // views are untouched. Keyed on day of month, as they were before.
+  const SLOTS = [510, 540, 570, 600, 630, 660, 690, 720, 750, 780, 840, 900, 960, 1020];
+  const timedClients = clients.filter(function (c) { return !SERVICE_DEFS[c.service].allDay; });
+  const bookings = [];
+
+  for (let day = 1; day <= 31; day++) {
+    let n;
+    if (day === todayDay) n = 5;              // always something to show today
+    else if (day === tomorrowDay) n = 3;
+    else n = Math.floor(rnd() * 3);
+    const used = [];
+    for (let i = 0; i < n; i++) {
+      const c = pick(day === todayDay ? timedClients : clients);
+      const def = SERVICE_DEFS[c.service];
+      let slot = pick(SLOTS);
+      while (used.indexOf(slot) !== -1) slot = SLOTS[(SLOTS.indexOf(slot) + 1) % SLOTS.length];
+      used.push(slot);
+      const b = {
+        clientId: c.id, pet: c.pet, type: def.type, stamp: def.stamp, day: day,
+        pawrent: c.owner, breed: c.breed, memo: c.memo,
+        service: c.service, notes: c.flag, species: c.species, price: def.price
+      };
+      if (def.allDay) b.allDay = true;
+      else { b.start = slot; b.end = slot + def.mins; }
+      b.confirmed = !(day === tomorrowDay && i < 2);
+      b.done = day < todayDay;
+      b.invoiced = b.done ? rnd() > 0.4 : false;
+      bookings.push(b);
+    }
+  }
+
+  // Offsets jitter the minutes too, so generated times do not all land on
+  // the same one.
+  function ago(hours) {
+    return new Date(now.getTime() - hours * 3600000 - Math.floor(rnd() * 60) * 60000);
+  }
+
+  // ---- Invoices ----------------------------------------------------------
+  const invoices = [];
+  for (let i = 0; i < 30; i++) {
+    const c = pick(clients);
+    const amount = Math.round((45 + rnd() * 880) * 100) / 100;
+    const issued = new Date(today.getTime() - Math.floor(rnd() * Math.max(1, todayDay)) * DAY);
+    const roll = rnd();
+    let status, paidOn = null, dueOn = new Date(issued.getTime() + 14 * DAY);
+    if (roll < 0.6) {
+      status = 'paid';
+      paidOn = new Date(Math.min(issued.getTime() + Math.floor(rnd() * 10) * DAY, today.getTime()));
+    } else if (roll < 0.88) {
+      status = 'unpaid';
+      dueOn = new Date(today.getTime() + (2 + Math.floor(rnd() * 12)) * DAY);
+    } else {
+      status = 'overdue';
+      dueOn = new Date(today.getTime() - (3 + Math.floor(rnd() * 18)) * DAY);
+    }
+    invoices.push({ id: 'INV-' + (1200 + i), client: c, amount: amount, status: status,
+                    issued: issued, paidOn: paidOn, dueOn: dueOn });
+  }
+  // A seed run can leave none overdue, which would quietly empty both that
+  // task and a whole kind of notification. Hold two back.
+  const nOverdue = invoices.filter(function (iv) { return iv.status === 'overdue'; }).length;
+  if (nOverdue < 2) {
+    invoices.filter(function (iv) { return iv.status === 'unpaid'; })
+      .slice(0, 2 - nOverdue)
+      .forEach(function (iv, k) {
+        iv.status = 'overdue';
+        iv.dueOn = new Date(today.getTime() - (4 + k * 9) * DAY);
+      });
+  }
+
+  // ---- Messages, requests, declined cards --------------------------------
+  const messages = [];
+  for (let i = 0; i < 7; i++) {
+    messages.push({ client: pick(clients), at: ago(Math.floor(rnd() * 72)),
+                    unread: rnd() < 0.4 });
+  }
+  messages.sort(function (a, b) { return b.at - a.at; });
+  // At least two unread, so the panel and the task count always have content.
+  if (messages.filter(function (m) { return m.unread; }).length < 2) {
+    messages[0].unread = true; messages[1].unread = true;
+  }
+
+  const requests = [];
+  const nRequests = 1 + Math.floor(rnd() * 6);          // between 1 and 6
+  for (let i = 0; i < nRequests; i++) {
+    requests.push({ client: pick(clients), kind: rnd() < 0.5 ? 'booking' : 'time off',
+                    at: ago(Math.floor(rnd() * 96)) });
+  }
+
+  const declined = [];
+  const nDeclined = 1 + Math.floor(rnd() * 2);
+  for (let i = 0; i < nDeclined; i++) {
+    declined.push({ client: pick(clients), at: ago(Math.floor(rnd() * 60)) });
+  }
+
+  // ---- Notifications -----------------------------------------------------
+  // Generated from the records above - never written out by hand.
+  const MONTHS_LONG = ['January','February','March','April','May','June','July',
+                       'August','September','October','November','December'];
+  function longDate(d) { return MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+
+  const notifications = [];
+  messages.filter(function (m) { return m.unread; }).forEach(function (m) {
+    notifications.push({ at: m.at, page: 'petlist',
+      text: 'You have a message from ' + m.client.owner });
+  });
+  clients.filter(function (c) { return c.vax !== null && c.vax >= 0 && c.vax <= 30; }).forEach(function (c) {
+    const due = new Date(today.getTime() + c.vax * DAY);
+    notifications.push({ at: ago(6 + c.vax), page: 'petlist',
+      text: c.pet + '’s rabies booster vaccine is expiring on ' + longDate(due) });
+  });
+  invoices.filter(function (iv) { return iv.status === 'overdue'; }).forEach(function (iv) {
+    // dueOn is a bare date; raise the notice during that working day.
+    const raised = new Date(iv.dueOn.getTime() + (9 + Math.floor(rnd() * 8)) * 3600000
+                            + Math.floor(rnd() * 60) * 60000);
+    notifications.push({ at: raised, page: 'invoicing',
+      text: 'Overdue invoice for ' + iv.client.owner + ' (' + iv.id + ')' });
+  });
+  declined.forEach(function (d) {
+    notifications.push({ at: d.at, page: 'invoicing',
+      text: d.client.owner + '’s credit card was declined' });
+  });
+  notifications.sort(function (a, b) { return b.at - a.at; });
+  notifications.forEach(function (n) { n.unread = (now - n.at) < 2 * DAY; });
+
+  return { clients: clients, bookings: bookings, invoices: invoices, messages: messages,
+           requests: requests, declined: declined, notifications: notifications,
+           services: SERVICE_DEFS, today: today, tomorrow: tomorrow, longDate: longDate };
+})();
+
+// One booking list drives all three views, and it is the same list the
+// dashboard counts. Times are minutes from midnight so the week grid can
+// position and size blocks; all-day bookings repeat across the days they
+// cover.
+const bookings = DATA.bookings;
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -1407,6 +1710,7 @@ function showPage(page) {
     inMenu.closest('.pillnav-item').querySelector('.pillnav-link').classList.add('active');
   }
 
+  if (page === 'dashboard') renderDashboard();
   if (page === 'calendar') renderView();
   else writeHash();
 }
@@ -1709,6 +2013,7 @@ function closeCategoryModal() { catOverlay.classList.remove('open'); }
 document.addEventListener('click', function () {
   document.querySelectorAll('.dd.open').forEach(function (d) { d.classList.remove('open'); });
   closeMenus();
+  closeNotifPanel();
 });
 
 catOverlay.addEventListener('click', function (e) {
@@ -1739,15 +2044,211 @@ document.addEventListener('keydown', function (e) {
   if (overlay.classList.contains('open')) closeModal();
   if (svcOverlay.classList.contains('open')) closeServiceModal();
   if (catOverlay.classList.contains('open')) closeCategoryModal();
+  if (notifPanel.classList.contains('open')) { closeNotifPanel(); bellBtn.focus(); }
   // Escape also shuts an open mega-menu, returning focus to its link.
   const openItem = navItems.find(function (i) { return i.querySelector('.megamenu').classList.contains('open'); });
   if (openItem) { closeMenus(); openItem.querySelector('.pillnav-link').focus(); }
+});
+
+// ===== Dashboard ==========================================================
+// Everything below reads DATA. The only literals are the task wording and
+// the column headings.
+const DASH_ROWS = 4;                 // rows shown before "View all" appears
+
+function money(n) {
+  const p = n.toFixed(2).split('.');
+  return { main: '$' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.', cents: p[1] };
+}
+
+function clockLower(mins) {
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const ap = h >= 12 ? 'pm' : 'am';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return pad(h12) + ':' + pad(m) + ' ' + ap;
+}
+
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// One time format for every notification: Today, Yesterday, then dates.
+function whenLabel(d) {
+  const h = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
+  const t = h + ':' + pad(d.getMinutes()) + ' ' + (d.getHours() >= 12 ? 'pm' : 'am');
+  const startOfToday = DATA.today.getTime();
+  const days = Math.floor((startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+  if (days === 0) return 'Today ' + t;
+  if (days === 1) return 'Yesterday ' + t;
+  return MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + ', ' + t;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ---- The figures, all derived -------------------------------------------
+function todaysVisits() { return bookingsOnDay(DATA.today.getDate()); }
+
+function dashFigures() {
+  const inv = DATA.invoices;
+  const thisMonth = function (d) {
+    return d && d.getMonth() === DATA.today.getMonth() && d.getFullYear() === DATA.today.getFullYear();
+  };
+  const sum = function (list) { return list.reduce(function (a, i) { return a + i.amount; }, 0); };
+  const unpaid = inv.filter(function (i) { return i.status === 'unpaid' || i.status === 'overdue'; });
+  const overdue = inv.filter(function (i) { return i.status === 'overdue'; });
+  const paidThisMonth = inv.filter(function (i) { return i.status === 'paid' && thisMonth(i.paidOn); });
+  const toInvoice = DATA.bookings.filter(function (b) { return b.done && !b.invoiced; });
+  const unreadMsgs = DATA.messages.filter(function (m) { return m.unread; });
+  const tomorrowUnconfirmed = bookingsOnDay(DATA.tomorrow.getDate())
+    .filter(function (b) { return !b.confirmed; });
+  return {
+    revenue: sum(paidThisMonth),
+    unpaid: sum(unpaid),
+    clientsToday: todaysVisits().length,
+    toInvoice: toInvoice.length,
+    unread: unreadMsgs.length,
+    overdue: overdue.length,
+    requests: DATA.requests.length,
+    toConfirm: tomorrowUnconfirmed.length
+  };
+}
+
+function fillTable(tbody, rows, cols) {
+  let html = rows.join('');
+  for (let i = rows.length; i < DASH_ROWS; i++) {
+    html += '<tr class="spacer">' + new Array(cols + 1).join('<td>&nbsp;</td>') + '</tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function setViewAll(btn, total, label) {
+  if (total > DASH_ROWS) {
+    btn.hidden = false;
+    btn.textContent = label + ' (' + total + ')';
+  } else {
+    btn.hidden = true;
+  }
+}
+
+function renderDashboard() {
+  const f = dashFigures();
+
+  const rev = money(f.revenue), up = money(f.unpaid);
+  document.getElementById('dash-revenue').textContent = rev.main;
+  document.getElementById('dash-revenue-c').textContent = rev.cents;
+  document.getElementById('dash-unpaid').textContent = up.main;
+  document.getElementById('dash-unpaid-c').textContent = up.cents;
+  document.getElementById('dash-clients').textContent = f.clientsToday;
+
+  document.getElementById('dash-date').textContent =
+    DATA.longDate(DATA.today);
+
+  // Today's schedule - time, client, owner, care notes, service.
+  const visits = todaysVisits();
+  const rows = visits.slice(0, DASH_ROWS).map(function (b) {
+    return '<tr>' +
+      '<td>' + (b.allDay ? 'All day' : clockLower(b.start)) + '</td>' +
+      '<td>' + esc(b.pet) + '</td>' +
+      '<td>' + esc(b.pawrent) + '</td>' +
+      '<td>' + (b.notes ? esc(b.notes) : '') + '</td>' +
+      '<td class="mid"><span class="dash-badge">' + esc(b.service) + '</span></td>' +
+      '</tr>';
+  });
+  fillTable(document.querySelector('#dash-schedule tbody'), rows, 5);
+  setViewAll(document.getElementById('dash-schedule-all'), visits.length, 'View all');
+
+  // To do today - each count is the real number of records behind it.
+  const tasks = [
+    { label: 'Send invoices for completed visits', n: f.toInvoice, page: 'invoicing' },
+    { label: 'Reply to unread messages',           n: f.unread,    page: 'petlist' },
+    { label: 'Follow up on overdue payments',      n: f.overdue,   page: 'invoicing' },
+    { label: 'Approve pending requests (bookings, time off)', n: f.requests, page: 'staff' },
+    { label: "Confirm tomorrow's bookings",        n: f.toConfirm, page: 'calendar' },
+    { label: 'Add notes to finished visits',       n: 0,           page: null }
+  ];
+  document.getElementById('dash-todo').innerHTML = tasks.map(function (t) {
+    const off = !t.page || t.n === 0;
+    return '<button class="todo-row' + (off ? ' off' : '') + '"' +
+           (off ? ' disabled' : ' data-page="' + t.page + '"') + '>' +
+           '<span class="txt"><span class="label">' + esc(t.label) + '</span>' +
+           (t.n > 0 ? '<span class="todo-count">' + t.n + '</span>' : '') + '</span>' +
+           '<img src="assets/' + (off ? 'arrow_forward_disabled' : 'arrow_forward') +
+           '.svg" width="16" height="16" alt="" aria-hidden="true" /></button>';
+  }).join('');
+  document.querySelectorAll('#dash-todo .todo-row[data-page]').forEach(function (el) {
+    el.addEventListener('click', function () { showPage(el.dataset.page); });
+  });
+
+  // Notifications - time and the sentence, which already names the client.
+  const ns = DATA.notifications;
+  const nrows = ns.slice(0, DASH_ROWS).map(function (n, i) {
+    return '<tr class="go" data-notif="' + i + '">' +
+      '<td>' + whenLabel(n.at) + '</td>' +
+      '<td>' + esc(n.text) + '</td>' +
+      '<td class="arrow"><img src="assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /></td>' +
+      '</tr>';
+  });
+  const nbody = document.querySelector('#dash-notifs tbody');
+  fillTable(nbody, nrows, 3);
+  setViewAll(document.getElementById('dash-notifs-all'), ns.length, 'View all');
+  nbody.querySelectorAll('tr.go').forEach(function (tr) {
+    tr.addEventListener('click', function () { showPage(ns[+tr.dataset.notif].page); });
+  });
+}
+
+function dashOpenCalendarToday() { showPage('calendar'); goToday(); }
+
+// ---- Notifications panel in the nav -------------------------------------
+const bellBtn = document.getElementById('bell-btn');
+const notifPanel = document.getElementById('notif-panel');
+
+function renderNotifPanel() {
+  const ns = DATA.notifications;
+  const unread = ns.filter(function (n) { return n.unread; }).length;
+  document.getElementById('bell-dot').hidden = unread === 0;
+  bellBtn.setAttribute('aria-label', unread
+    ? 'Notifications, ' + unread + ' unread' : 'Notifications');
+  const list = document.getElementById('notif-list');
+  list.innerHTML = ns.length
+    ? ns.map(function (n, i) {
+        return '<button class="notif-item' + (n.unread ? ' unread' : '') + '" data-notif="' + i + '">' +
+               '<span class="when">' + whenLabel(n.at) + '</span>' +
+               '<span class="what">' + esc(n.text) + '</span></button>';
+      }).join('')
+    : '<p class="notif-empty">Nothing new.</p>';
+  list.querySelectorAll('.notif-item').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeNotifPanel();
+      showPage(ns[+el.dataset.notif].page);
+    });
+  });
+}
+
+function closeNotifPanel() {
+  notifPanel.classList.remove('open');
+  bellBtn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleNotifPanel() {
+  const open = notifPanel.classList.contains('open');
+  if (open) { closeNotifPanel(); return; }
+  closeMenus();
+  notifPanel.classList.add('open');
+  bellBtn.setAttribute('aria-expanded', 'true');
+}
+
+bellBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleNotifPanel(); });
+notifPanel.addEventListener('click', function (e) { e.stopPropagation(); });
+document.getElementById('notif-all').addEventListener('click', function () {
+  closeNotifPanel();
+  showPage('dashboard');
 });
 
 window.addEventListener('hashchange', applyHash);
 
 document.addEventListener('DOMContentLoaded', function () {
   renderLegend();
+  renderNotifPanel();
   applyHash();
 });
 </script>
