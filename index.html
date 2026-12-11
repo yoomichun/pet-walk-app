@@ -2402,6 +2402,13 @@ document.getElementById('crumb-back').addEventListener('click', goBack);
 // The browser's own back and forward buttons land here.
 window.addEventListener('popstate', applyRoute);
 
+// A hash bookmark opened cold is caught on load, but one followed while the
+// app is already open changes only the hash, so no reload catches it.
+window.addEventListener('hashchange', function () {
+  redirectLegacyHash();
+  applyRoute();
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   renderLegend();
   renderNotifPanel();
