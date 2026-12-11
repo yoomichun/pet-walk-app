@@ -135,7 +135,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 }
 
 /* Avatar + settings (231:2161) */
-.pillnav-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.pillnav-right { position: relative; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
 .pillnav-avatar, .pillnav-chip { width: 24px; height: 24px; border-radius: 24px; background: var(--brand-book); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .pillnav-avatar { color: var(--inverted); font-size: 12px; font-weight: 600; line-height: 16px; }
 .pillnav-chip { border: none; padding: 0; cursor: pointer; position: relative; }
@@ -184,7 +184,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .dash-tv { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
 .dtbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .dtbl th { height: 44px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; font-weight: 600; line-height: 1; color: var(--text-secondary); white-space: nowrap; }
-.dtbl td { height: 48px; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dtbl td { height: 48px; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .dtbl tr.spacer td { border-bottom-color: transparent; }
 .dtbl .mid { text-align: center; }
 .dtbl .arrow { width: 78px; }
@@ -606,15 +606,15 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
             <img src="assets/notifications.svg" width="16" height="16" alt="" aria-hidden="true" />
             <span class="pillnav-dot" id="bell-dot" hidden></span>
           </button>
-          <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
-            <p class="notif-head">Notifications</p>
-            <div class="notif-list" id="notif-list"></div>
-            <button class="notif-all" id="notif-all">View all</button>
-          </div>
         </div>
         <button class="pillnav-chip" aria-label="Settings">
           <img src="assets/settings-inverted.svg" width="16" height="16" alt="" aria-hidden="true" />
         </button>
+        <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
+          <p class="notif-head">Notifications</p>
+          <div class="notif-list" id="notif-list"></div>
+          <button class="notif-all" id="notif-all">View all</button>
+        </div>
       </div>
     </nav>
   </div>
@@ -726,7 +726,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
               </div>
               <div class="dash-tv">
                 <table class="dtbl" id="dash-schedule">
-                  <thead><tr><th style="width:110px">Time</th><th>Client</th><th>Owner</th><th>Notes</th><th class="mid" style="width:140px">Service</th></tr></thead>
+                  <thead><tr><th style="width:110px">Time</th><th style="width:140px">Client</th><th style="width:160px">Owner</th><th>Notes</th><th class="mid" style="width:140px">Service</th></tr></thead>
                   <tbody></tbody>
                 </table>
                 <button class="dash-viewall" id="dash-schedule-all" onclick="dashOpenCalendarToday()" hidden></button>
