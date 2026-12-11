@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Pet Scheduling Co.</title>
+<title>Barked &amp; Booked</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* Wordmark (Logo Lockup, 90:430) - text only, two colours, 12px of padding
    all round, so it sits 60px in from the pill edge. */
 .pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: clamp(18px, 1.81vw, 26px); line-height: 36px; color: var(--brand-bark); white-space: nowrap; padding: 12px; cursor: pointer; background: none; border: none; flex-shrink: 0; }
-.pillnav-brand .book { color: var(--brand-book); }
+.pillnav-brand .and { color: var(--brand-book); }
 
 /* Links (Navigation, 90:432) - 16px/24px regular, 24px apart, 4px to the
    chevron. The open or current link takes the hover colour; never bold. */
@@ -229,6 +229,19 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   .dash-mod-wide { grid-column: 1; }
   .dash-cards { flex-wrap: wrap; }
 }
+
+/* ---- Back button + breadcrumbs ----
+   One bar for the whole app, directly under the nav and lined up with the
+   page content, so every page gets it - including any added later. */
+.crumbbar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 var(--page-inset) 16px; flex-wrap: wrap; }
+.crumbbar[hidden] { display: none; }
+.crumb-back { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: 999px; background: var(--action-primary); color: var(--inverted); font-family: inherit; font-size: 14px; line-height: 24px; cursor: pointer; flex-shrink: 0; }
+.crumb-back img { display: block; transform: scaleX(-1); }
+.crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; line-height: 24px; }
+.crumbs .sep { color: var(--nav-link); }
+.crumbs button { padding: 0; background: none; border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--nav-link-active); cursor: pointer; }
+.crumbs button:hover, .crumbs button:focus-visible { text-decoration: underline; outline: none; }
+.crumbs .current { color: var(--brand-bark); font-weight: 600; }
 
 .shell { flex: 1; display: flex; overflow: hidden; }
 
@@ -524,7 +537,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   <!-- ===== Top nav (231:2156) ===== -->
   <div class="topnav-wrap">
     <nav class="pillnav" aria-label="Main">
-      <button class="pillnav-brand" data-page="dashboard">bark<span class="book">book</span></button>
+      <button class="pillnav-brand" data-page="dashboard" aria-label="Barked and Booked, go to dashboard">barked <span class="and">and</span> booked</button>
 
       <div class="pillnav-links">
         <button class="pillnav-link" data-page="dashboard">Home</button>
@@ -617,6 +630,13 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
         </div>
       </div>
     </nav>
+  </div>
+
+  <div class="crumbbar" id="crumbbar" hidden>
+    <button class="crumb-back" id="crumb-back" type="button">
+      <img src="assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
+    </button>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
   </div>
 
   <div class="shell">
@@ -1629,6 +1649,7 @@ function setView(view) {
   });
   // Week runs full width; month and day keep the agenda panel.
   document.querySelector('.cal-split').classList.toggle('no-agenda', view === 'week');
+  renderCrumbs();
   renderView();
 }
 
@@ -1691,6 +1712,12 @@ function selectRepeat(el) {
 }
 
 function showPage(page) {
+  // The trail is ours to keep: showPage only rewrites the hash in place.
+  if (navBooted && !navGoingBack && page !== currentPage) {
+    navStack.push(currentPage);
+    if (navStack.length > 50) navStack.shift();
+  }
+  navBooted = true;
   currentPage = page;
   document.querySelectorAll('.page').forEach(function (el) { el.classList.remove('active'); });
   const target = document.getElementById('page-' + page);
@@ -1710,6 +1737,7 @@ function showPage(page) {
     inMenu.closest('.pillnav-item').querySelector('.pillnav-link').classList.add('active');
   }
 
+  renderCrumbs();
   if (page === 'dashboard') renderDashboard();
   if (page === 'calendar') renderView();
   else writeHash();
@@ -2053,7 +2081,7 @@ document.addEventListener('keydown', function (e) {
 // ===== Dashboard ==========================================================
 // Everything below reads DATA. The only literals are the task wording and
 // the column headings.
-const DASH_ROWS = 4;                 // rows shown before "View all" appears
+const DASH_ROWS = 5;                 // rows shown before "View all" appears
 
 function money(n) {
   const p = n.toFixed(2).split('.');
@@ -2243,6 +2271,74 @@ document.getElementById('notif-all').addEventListener('click', function () {
   closeNotifPanel();
   showPage('dashboard');
 });
+
+// ---- Back button + breadcrumbs -------------------------------------------
+// showPage() does not touch browser history, so the trail is kept here. Any
+// page not listed still gets Dashboard / <name>, so a new page is never
+// left without a way out.
+const PAGE_INFO = {
+  dashboard: { title: 'Dashboard', section: null },
+  calendar:  { title: 'Calendar',      section: { label: 'Schedule', page: 'calendar' } },
+  petlist:   { title: 'Pet List',      section: { label: 'Clients',  page: 'petlist' } },
+  invoicing: { title: 'Invoices',      section: { label: 'Invoice',  page: 'invoicing' } },
+  staff:     { title: 'Staff List',    section: { label: 'Staff',    page: 'staff' } },
+  services:  { title: 'Manage Services', section: { label: 'Services', page: 'services' } }
+};
+const VIEW_TITLES = { month: 'Month', week: 'Week', day: 'Day' };
+
+let navStack = [];
+let navGoingBack = false;
+let navBooted = false;
+
+function pageTitle(page) {
+  if (PAGE_INFO[page]) return PAGE_INFO[page].title;
+  return page.charAt(0).toUpperCase() + page.slice(1);
+}
+
+// [{ label, go }] - the last entry is the current page and never links.
+function crumbTrail() {
+  const info = PAGE_INFO[currentPage];
+  const trail = [{ label: 'Dashboard', go: function () { showPage('dashboard'); } }];
+  if (currentPage === 'dashboard') return trail;
+  if (info && info.section) {
+    const sec = info.section;
+    trail.push({ label: sec.label, go: function () { showPage(sec.page); } });
+  }
+  if (currentPage === 'calendar') {
+    trail.push({ label: 'Calendar', go: function () { setView('month'); } });
+    trail.push({ label: VIEW_TITLES[currentView] || 'Month' });
+  } else {
+    trail.push({ label: pageTitle(currentPage) });
+  }
+  return trail;
+}
+
+function renderCrumbs() {
+  const bar = document.getElementById('crumbbar');
+  if (currentPage === 'dashboard') { bar.hidden = true; return; }
+  bar.hidden = false;
+  const trail = crumbTrail();
+  const host = document.getElementById('crumbs');
+  host.innerHTML = trail.map(function (c, i) {
+    const last = i === trail.length - 1;
+    const sep = i ? '<span class="sep">/</span>' : '';
+    return sep + (last
+      ? '<span class="current" aria-current="page">' + esc(c.label) + '</span>'
+      : '<button type="button" data-crumb="' + i + '">' + esc(c.label) + '</button>');
+  }).join('');
+  host.querySelectorAll('[data-crumb]').forEach(function (el) {
+    el.addEventListener('click', function () { trail[+el.dataset.crumb].go(); });
+  });
+}
+
+function goBack() {
+  const prev = navStack.pop();
+  navGoingBack = true;
+  showPage(prev && prev !== currentPage ? prev : 'dashboard');
+  navGoingBack = false;
+}
+
+document.getElementById('crumb-back').addEventListener('click', goBack);
 
 window.addEventListener('hashchange', applyHash);
 
