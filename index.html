@@ -1868,15 +1868,24 @@ function slideSub(el, open) {
   void el.offsetHeight;          // commit the start height before changing it
   el.style.height = to + 'px';
   el.sliding = true;
-  el.slideEnd = function (e) {
-    if (e.target !== el || e.propertyName !== 'height') return;
+  const finish = function () {
+    if (!el.sliding) return;
+    clearTimeout(el.slideTimer);
     el.removeEventListener('transitionend', el.slideEnd);
     el.slideEnd = null;
     el.sliding = false;
     el.style.height = '';
     if (!open) el.hidden = true;
   };
+  el.slideEnd = function (e) {
+    if (e.target !== el || e.propertyName !== 'height') return;
+    finish();
+  };
   el.addEventListener('transitionend', el.slideEnd);
+  // A tab in the background can go whole seconds without a frame, and
+  // transitionend waits for one. This makes sure the list still lands on
+  // its end state - and on `hidden` - rather than sitting half-done.
+  el.slideTimer = setTimeout(finish, 400);
 }
 
 // Only one section is ever open, so opening one closes the rest. An open
