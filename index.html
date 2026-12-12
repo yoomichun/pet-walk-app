@@ -90,9 +90,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 .nav-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-surface); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); text-align: left; cursor: pointer; }
 .nav-row .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nav-row:hover { background: var(--nav-sub-current); }
+.nav-row:hover { background: var(--nav-sub-current); border-radius: var(--radius-8); }
 .nav-row:focus-visible { outline: 2px solid var(--action-primary); outline-offset: -2px; }
-.nav-row.current { background: var(--nav-sub-current); }
+.nav-row.current { background: var(--nav-sub-current); border-radius: var(--radius-8); }
 /* The open section reads as the active one, as in 353:10276 - the sub-list
    is tucked straight underneath, so the two share a rounded block. */
 .nav-row[aria-expanded="true"] { background: var(--action-primary); color: var(--inverted); border-radius: var(--radius-8) var(--radius-8) 0 0; }
@@ -116,7 +116,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* The design leaves the parent's icon slot empty on a sub-row, so every
    label in the list lines up on the same edge. */
 .nav-sub-row::before { content: ''; flex-shrink: 0; width: 16px; }
-.nav-sub-row:hover { background: var(--nav-sub-current); }
+.nav-sub-row:hover:not(.current) { background: var(--nav-sub-current); border-radius: var(--radius-8); }
 .nav-sub-row:focus-visible { outline: 2px solid var(--action-primary); outline-offset: -2px; }
 .nav-sub-row.current { background: var(--nav-sub-current); color: var(--action-primary); }
 /* Listed in the design but with no screen behind it yet. */
