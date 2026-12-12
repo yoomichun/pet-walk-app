@@ -163,8 +163,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
    reserves DASH_ROWS of them, so the card does not resize with the data. */
 .dash-tv { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
 .dtbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.dtbl th { height: 44px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; font-weight: 600; line-height: 1; color: var(--text-secondary); white-space: nowrap; }
-.dtbl td { height: 48px; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.dtbl th { height: 44px; padding: 14px 12px; background: #fff; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; font-weight: 600; line-height: 1; color: var(--text-secondary); white-space: nowrap; }
+.dtbl td { height: 48px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .dtbl tr.spacer td { border-bottom-color: transparent; }
 .dtbl .mid { text-align: center; }
 .dtbl .arrow { width: 78px; }
@@ -631,7 +631,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
               </div>
               <div class="dash-tv">
                 <table class="dtbl" id="dash-schedule">
-                  <thead><tr><th style="width:110px">Time</th><th style="width:120px">Client</th><th style="width:140px">Owner</th><th>Notes</th><th class="mid" style="width:140px">Service</th></tr></thead>
+                  <thead><tr><th style="width:88px">Time</th><th style="width:80px">Client</th><th style="width:88px">Owner</th><th>Notes</th><th class="mid" style="width:96px">Service</th></tr></thead>
                   <tbody></tbody>
                 </table>
                 <button class="dash-viewall" id="dash-schedule-all" onclick="dashOpenCalendarToday()" hidden></button>
