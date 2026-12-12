@@ -44,32 +44,27 @@
   --font-brand: 'Manrope', 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --brand-bark: #2B2750;       /* wordmark, first half */
   --brand-book: #D97706;       /* wordmark, second half */
-  --nav-bg: #FFFFFF;           /* background/default - the pill is white */
-  --nav-border: #DFE1E6;       /* borders/border - mega-menu divider */
   --nav-link: #54485F;         /* action/primary/default */
   --nav-link-active: #89789A;  /* action/primary/hover + pressed */
   --action-primary: #6B577D;   /* action/primary/default - quick actions */
   --inverted: #FFFAE7;         /* primary/inverted - text and icons on those */
   --badge-red: #C22E1A;        /* action/error/default - the unread dot */
-  --nav-chip-fg: #6B577D;      /* ad-hoc/primary */
-  --nav-height: 64px;
-  --nav-radius: 999px;
-  --nav-pad-x: 48px;           /* side padding inside the pill */
-  --nav-inset: 24px;           /* smallest gap between pill and page edge */
+  --screen-bg: #FAFBFC;        /* background/screen-bg - behind the cards */
+  --nav-surface: #FAFBFC;      /* navigation/navigation-default */
+  --nav-sub-bg: #E5E1EA;       /* navigation/navigation-pressed */
+  --nav-sub-current: #D1C4DE;  /* navigation/navigation-hover */
+  --nav-icon: #2B2750;         /* the nav glyphs sit darker than their labels */
+  --chev-ink: #39374E;         /* main - dark */
+  --nav-soon: #9A93AD;         /* listed in the design, no screen behind it */
+  --sidenav-width: 212px;      /* Left Nav, 353:10279 */
+  --sidenav-gap: 48px;         /* nav to page card, from 353:10276 */
+  --app-inset: 24px;
   --page-inset: 48px;          /* side padding on page content below the nav */
-  --nav-width: 1280px;         /* pill width; centred, and capped by the
-                                  window so it never overflows a narrow one */
-  --nav-gap-links: 24px;       /* spacing between nav links - fixed, never
-                                  squeezed; the pill shrinks instead */
-  --menu-width: 750px;         /* mega-menu panel (260:15041) */
-  --menu-height: 248px;
-  --menu-gap: 6px;             /* gap between the pill and the panel */
   --radius-8: 8px;             /* radius/8 */
 
   /* ---- Elevation ----
      One place for every shadow in the app. --shadow-elevation-1 is the
      Foundations "Elevation 1" style and is two layered shadows. */
-  --shadow-nav: 0 8px 20px 0 rgba(23, 24, 24, 0.05);
   --shadow-elevation-1: 0 2px 16px 0 rgba(23, 24, 24, 0.05), 0 1px 4px 0 rgba(23, 24, 24, 0.04);
   --shadow-toggle: 0 1px 2px 0 rgba(0, 0, 0, 0.051);
 }
@@ -77,86 +72,61 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
-.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.app { display: flex; gap: var(--sidenav-gap); height: 100vh; padding: var(--app-inset); overflow: hidden; background: var(--screen-bg); }
+.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: var(--radius-8); }
 
-/* ---- Top nav (Bar, I260:14597;90:424) ----
-   A floating white pill, 1280x64 on a 1440 frame, fully rounded, 48px of
-   side padding, no border - it is lifted off the page by --shadow-nav. */
-.topnav-wrap { padding: 24px 0; flex-shrink: 0; display: flex; justify-content: center; }
-.pillnav { width: min(var(--nav-width), calc(100% - 2 * var(--nav-inset))); background: var(--nav-bg); border: none; border-radius: var(--nav-radius); box-shadow: var(--shadow-nav); height: var(--nav-height); padding: 0 var(--nav-pad-x); display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.84vw, 12px); }
+/* ---- Left sidebar nav (Left Nav, 353:10279) ----
+   212 wide on a #FAFBFC plate with an 8px radius, 12px of padding top and
+   bottom, 8px between groups. Rows are 40px tall with 12px of side padding.
+   Each icon is one exported SVG painted through mask-image, so the same
+   file serves the default and the inverted state without a second export. */
+.sidenav { flex: 0 0 var(--sidenav-width); width: var(--sidenav-width); align-self: stretch; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; background: var(--nav-surface); border-radius: var(--radius-8); }
 
-/* Wordmark (Logo Lockup, 90:430) - text only, two colours, 12px of padding
-   all round, so it sits 60px in from the pill edge. */
-.pillnav-brand { font-family: var(--font-brand); font-weight: 600; font-size: clamp(18px, 1.81vw, 26px); line-height: 36px; color: var(--brand-bark); white-space: nowrap; padding: 12px; cursor: pointer; background: none; border: none; flex-shrink: 0; }
-.pillnav-brand .and { color: var(--brand-book); }
+.nav-logo { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: none; border: none; font-family: var(--font-brand); font-weight: 600; font-size: 20px; line-height: normal; color: var(--brand-bark); white-space: nowrap; cursor: pointer; }
+.nav-logo .amp { color: var(--brand-book); }
 
-/* Links (Navigation, 90:432) - 16px/24px regular, 24px apart, 4px to the
-   chevron. The open or current link takes the hover colour; never bold. */
-.pillnav-links { display: flex; align-items: center; gap: var(--nav-gap-links); flex-wrap: nowrap; justify-content: center; }
-.pillnav-link { display: flex; align-items: center; gap: 4px; font-family: inherit; font-size: clamp(15px, 1.12vw, 16px); line-height: 24px; font-weight: 400; color: var(--nav-link); background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
-.pillnav-link:hover { color: var(--nav-link-active); }
-.pillnav-link.active { color: var(--nav-link-active); }
-.pillnav-link img { display: block; }
+.nav-main { display: flex; flex-direction: column; gap: 8px; }
+.nav-group { display: flex; flex-direction: column; }
 
-/* ---- Mega-menu panel (260:15041) ----
-   750x248, 8px radius, 24px of padding, Elevation 1, no border. Centred
-   under the link group; JS sets .left, so the panel stays a child of its
-   nav item and the pointer never leaves the item on the way down. */
-.pillnav-item { position: relative; display: flex; align-items: center; }
-.pillnav-link[aria-expanded="true"] { color: var(--nav-link-active); }
-.pillnav-link .chev { display: block; padding: 6px; margin: -6px; box-sizing: content-box; }
+.nav-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-surface); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); text-align: left; cursor: pointer; }
+.nav-row .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-row:hover { background: var(--nav-sub-current); }
+.nav-row:focus-visible { outline: 2px solid var(--action-primary); outline-offset: -2px; }
+.nav-row.current { background: var(--nav-sub-current); }
+/* The open section reads as the active one, as in 353:10276 - the sub-list
+   is tucked straight underneath, so the two share a rounded block. */
+.nav-row[aria-expanded="true"] { background: var(--action-primary); color: var(--inverted); border-radius: var(--radius-8) var(--radius-8) 0 0; }
 
-.megamenu {
-  --menu-bridge: var(--menu-gap);
-  position: absolute; top: calc(100% + var(--menu-gap)); left: 0;
-  display: none; z-index: 60;
-  background: #fff; border: none; border-radius: var(--radius-8);
-  box-shadow: var(--shadow-elevation-1);
-  padding: 24px; gap: 16px;
-  width: var(--menu-width); max-width: calc(100vw - 2 * var(--nav-inset));
-  min-height: var(--menu-height);
-}
-.megamenu.open { display: flex; }
-/* Bridges the gap between the link and the panel. It is a child of the item,
-   so crossing it never counts as leaving the hover zone. The panel hangs off
-   the bar, not the link, so the gap to cover is taller than --menu-gap; JS
-   measures it into --menu-bridge. */
-.megamenu::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--menu-bridge)); height: var(--menu-bridge); }
+.nav-ico, .nav-chev { flex-shrink: 0; width: 16px; height: 16px; background-color: var(--nav-icon);
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.nav-chev { --ico: url('assets/nav-chevron-right.svg'); background-color: var(--chev-ink); }
+.nav-row[aria-expanded="true"] .nav-ico,
+.nav-row[aria-expanded="true"] .nav-chev { background-color: var(--inverted); }
+.nav-row[aria-expanded="true"] .nav-chev { --ico: url('assets/nav-chevron-down.svg'); }
+/* The bell's panel flies out sideways, so its chevron keeps pointing right. */
+.nav-row.bell[aria-expanded="true"] .nav-chev { --ico: url('assets/nav-chevron-right.svg'); }
 
-/* Sub navs (260:15042) - a 278px column of plain text pairs, 16px apart. */
-.mega-links { display: flex; flex-direction: column; gap: 16px; flex: 1 1 auto; align-items: flex-start; }
-.mega-link { display: flex; flex-direction: column; width: 278px; max-width: 100%; padding: 0; border: none; border-radius: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
-.mega-link .t { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--nav-link); }
-.mega-link .d { font-size: 14px; line-height: 24px; font-weight: 400; color: var(--nav-link); }
-.mega-link:hover .t, .mega-link:focus-visible .t { color: var(--nav-link-active); }
-.mega-link:focus-visible { outline: none; }
-.mega-link.current .t { color: var(--nav-link-active); }
+.nav-ico.bell-ico { position: relative; overflow: visible; }
+.nav-dot { position: absolute; top: -1px; right: -2px; width: 8px; height: 8px; border-radius: 16px; background: var(--badge-red); }
+.nav-dot[hidden] { display: none; }
 
-/* Right Col (260:15052) - a hairline, 24px, then the 183px image column. */
-.mega-media { flex: 0 0 auto; width: 208px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border-left: 1px solid var(--nav-border); padding-left: 24px; }
-/* Mask group (260:15055): a 100px circle cut out of a 136x182 photo. */
-.mega-photo { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
-.mega-photo img { position: absolute; left: -27px; top: -23px; width: 136px; height: 182px; object-fit: cover; display: block; }
-.mega-caption { font-size: 16px; line-height: 24px; color: var(--nav-chip-fg); text-align: center; white-space: nowrap; }
+.nav-sub { display: flex; flex-direction: column; overflow: hidden; border-radius: 0 0 var(--radius-8) var(--radius-8); }
+.nav-sub[hidden] { display: none; }
+.nav-sub-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-sub-bg); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); text-align: left; cursor: pointer; }
+/* The design leaves the parent's icon slot empty on a sub-row, so every
+   label in the list lines up on the same edge. */
+.nav-sub-row::before { content: ''; flex-shrink: 0; width: 16px; }
+.nav-sub-row:hover { background: var(--nav-sub-current); }
+.nav-sub-row:focus-visible { outline: 2px solid var(--action-primary); outline-offset: -2px; }
+.nav-sub-row.current { background: var(--nav-sub-current); color: var(--action-primary); }
+/* Listed in the design but with no screen behind it yet. */
+.nav-sub-row.soon, .nav-row.soon { color: var(--nav-soon); cursor: default; }
+.nav-sub-row.soon:hover { background: var(--nav-sub-bg); }
+.nav-row.soon:hover { background: var(--nav-surface); }
+.nav-row.soon .nav-ico, .nav-row.soon .nav-chev { opacity: 0.55; }
 
-@media (max-width: 860px) {
-  .megamenu { max-width: calc(100vw - 32px); }
-  .mega-media { display: none; }
-}
-
-/* Avatar + settings (231:2161) */
-.pillnav-right { position: relative; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
-.pillnav-avatar, .pillnav-chip { width: 24px; height: 24px; border-radius: 24px; background: var(--brand-book); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.pillnav-avatar { color: var(--inverted); font-size: 12px; font-weight: 600; line-height: 16px; }
-.pillnav-chip { border: none; padding: 0; cursor: pointer; position: relative; }
-.pillnav-chip img { display: block; }
-
-/* No narrow-screen widening: the pill stays 80% at every size. Below the
-   point where even the shrunken type fits, the links wrap inside the pill
-   rather than clip - the pill grows taller but keeps its 80%. */
-@media (max-width: 860px) {
-  .pillnav { height: auto; padding: 14px 16px; border-radius: 24px; flex-wrap: wrap; justify-content: center; }
-  .pillnav-links { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .app { gap: 16px; padding: 16px; }
 }
 
 /* ===== Home (267:15065) =============================================
@@ -215,15 +185,11 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .todo-row.off { cursor: default; }
 .todo-row.off .label { color: #D1C4DE; }
 
-/* ---- Notifications panel in the nav ----
-   Hangs 6px below the bar like the mega-menus, with the same invisible
-   bridge so the pointer can reach it. */
-.pillnav-bell { position: relative; display: flex; align-items: center; }
-.pillnav-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 999px; background: var(--badge-red); border: 2px solid #fff; box-sizing: content-box; }
-.pillnav-dot[hidden] { display: none; }
-.notif-panel { position: absolute; top: calc(100% + 26px); right: 0; z-index: 70; display: none; width: 380px; max-width: calc(100vw - 2 * var(--nav-inset)); padding: 8px 0; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); }
+/* ---- Notifications flyout ----
+   Sits beside the sidebar rather than inside it: the sidebar scrolls its
+   own overflow, which would clip a child. JS places it off the bell row. */
+.notif-panel { position: fixed; z-index: 70; display: none; width: 380px; max-width: calc(100vw - 2 * var(--app-inset)); padding: 8px 0; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); }
 .notif-panel.open { display: block; }
-.notif-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -26px; height: 26px; }
 .notif-head { padding: 8px 16px; font-family: var(--font-brand); font-size: 16px; font-weight: 400; color: var(--brand-bark); }
 .notif-list { max-height: 320px; overflow: auto; }
 .notif-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 16px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
@@ -243,7 +209,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* ---- Back button + breadcrumbs ----
    One bar for the whole app, directly under the nav and lined up with the
    page content, so every page gets it - including any added later. */
-.crumbbar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 var(--page-inset) 16px; flex-wrap: wrap; }
+.crumbbar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 24px var(--page-inset) 16px; flex-wrap: wrap; }
 .crumbbar[hidden] { display: none; }
 .crumb-back { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: 999px; background: var(--action-primary); color: var(--inverted); font-family: inherit; font-size: 14px; line-height: 24px; cursor: pointer; flex-shrink: 0; }
 .crumb-back img { display: block; transform: scaleX(-1); }
@@ -544,104 +510,13 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 <body>
 <div class="app">
 
-  <!-- ===== Top nav (231:2156) ===== -->
-  <div class="topnav-wrap">
-    <nav class="pillnav" aria-label="Main">
-      <button class="pillnav-brand" data-page="home" aria-label="Barked and Booked, go to Home">barked <span class="and">and</span> booked</button>
+  <!-- ===== Left nav (353:10279) ===== -->
+  <aside class="sidenav" id="sidenav" aria-label="Main">
+    <button class="nav-logo" data-page="home" aria-label="Barked and Booked, go to Home">barked <span class="amp">&amp;</span> booked</button>
+    <nav class="nav-main" id="nav-main"></nav>
+  </aside>
 
-      <div class="pillnav-links">
-        <button class="pillnav-link" data-page="home">Home</button>
-        <div class="pillnav-item" data-menu="clients">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-clients" data-goto="petlist">Clients <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-clients" role="group" aria-label="Clients">
-            <div class="mega-links">
-              <button class="mega-link"><span class="t">Add New Client</span><span class="d">Set up a new pawrent and their pets</span></button>
-              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, vet records and signed forms</span></button>
-              <button class="mega-link"><span class="t">Keys</span><span class="d">Which keys you hold, and who has them</span></button>
-              <button class="mega-link" data-page="petlist"><span class="t">Pet List</span><span class="d">Every pet you look after, with breed and owner</span></button>
-              <button class="mega-link"><span class="t">Vet List</span><span class="d">Vet contacts for each pet, for emergencies</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-        <div class="pillnav-item" data-menu="schedule">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-schedule" data-goto="calendar">Schedule <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-schedule" role="group" aria-label="Schedule">
-            <div class="mega-links">
-              <button class="mega-link" data-page="calendar"><span class="t">Calendar</span><span class="d">Month, week and day views of every booking</span></button>
-              <button class="mega-link"><span class="t">Daily summary</span><span class="d">What is happening today</span></button>
-              <button class="mega-link"><span class="t">Time off</span><span class="d">Set your holidays / block time off</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-        <div class="pillnav-item" data-menu="invoice">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-invoice" data-goto="invoicing">Invoice <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-invoice" role="group" aria-label="Invoice">
-            <div class="mega-links">
-              <button class="mega-link" data-page="invoicing"><span class="t">Invoices</span><span class="d">Every invoice raised, paid and unpaid</span></button>
-              <button class="mega-link"><span class="t">Bulk Invoicing</span><span class="d">Bill a whole month of walks in one go</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-        <div class="pillnav-item" data-menu="staff">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-staff" data-goto="staff">Staff <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-staff" role="group" aria-label="Staff">
-            <div class="mega-links">
-              <button class="mega-link" data-page="staff"><span class="t">Staff List</span><span class="d">Everyone on the team and what they cover</span></button>
-              <button class="mega-link"><span class="t">Add new Staff</span><span class="d">Add a walker, groomer or sitter</span></button>
-              <button class="mega-link"><span class="t">Documents</span><span class="d">Contracts, right to work and certificates</span></button>
-              <button class="mega-link"><span class="t">Happiness</span><span class="d">How the team is feeling, week to week</span></button>
-              <button class="mega-link"><span class="t">Pay Center</span><span class="d">Run pay for the whole team</span></button>
-              <button class="mega-link"><span class="t">My Pay</span><span class="d">Your own hours and payslips</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-        <div class="pillnav-item" data-menu="services">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-services" data-goto="services">Services <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-services" role="group" aria-label="Services">
-            <div class="mega-links">
-              <button class="mega-link" data-page="services"><span class="t">Manage Services</span><span class="d">The services you offer, with price and duration</span></button>
-              <button class="mega-link"><span class="t">Package</span><span class="d">Bundles of visits sold at a set price</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-        <div class="pillnav-item" data-menu="reports">
-          <button class="pillnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="menu-reports">Reports <img class="chev" src="assets/expand_more.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-          <div class="megamenu" id="menu-reports" role="group" aria-label="Reports">
-            <div class="mega-links">
-              <button class="mega-link"><span class="t">Financial</span><span class="d">Revenue, unpaid invoices and takings</span></button>
-              <button class="mega-link"><span class="t">Schedule</span><span class="d">How full the diary is over time</span></button>
-              <button class="mega-link"><span class="t">Staff &amp; Clients</span><span class="d">Who is busiest, and who books most</span></button>
-              <button class="mega-link"><span class="t">Time</span><span class="d">Hours worked across the team</span></button>
-            </div>
-            <div class="mega-media"><div class="mega-photo"><img src="assets/menu-photo.jpg" width="136" height="182" alt="" /></div><p class="mega-caption">You will see Poppy today</p></div>
-          </div>
-        </div>
-      </div>
-      <div class="pillnav-right">
-        <div class="pillnav-avatar" title="AH">AH</div>
-        <div class="pillnav-bell">
-          <button class="pillnav-chip" id="bell-btn" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
-            <img src="assets/notifications.svg" width="16" height="16" alt="" aria-hidden="true" />
-            <span class="pillnav-dot" id="bell-dot" hidden></span>
-          </button>
-        </div>
-        <button class="pillnav-chip" aria-label="Settings">
-          <img src="assets/settings-inverted.svg" width="16" height="16" alt="" aria-hidden="true" />
-        </button>
-        <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
-          <p class="notif-head">Notifications</p>
-          <div class="notif-list" id="notif-list"></div>
-          <button class="notif-all" id="notif-all">View all</button>
-        </div>
-      </div>
-    </nav>
-  </div>
-
+  <div class="workspace">
   <div class="crumbbar" id="crumbbar" hidden>
     <button class="crumb-back" id="crumb-back" type="button">
       <img src="assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
@@ -897,6 +772,14 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
     </div><!-- /main -->
   </div><!-- /shell -->
+  </div><!-- /workspace -->
+
+  <!-- Outside the sidebar so its scrolling cannot clip the flyout. -->
+  <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
+    <p class="notif-head">Notifications</p>
+    <div class="notif-list" id="notif-list"></div>
+    <button class="notif-all" id="notif-all">View all</button>
+  </div>
 </div><!-- /app -->
 
 <div class="overlay" id="overlay">
@@ -1791,19 +1674,7 @@ function showPage(page) {
   const target = document.getElementById('page-' + page);
   if (target) target.classList.add('active');
 
-  // One link in the pill nav is current at a time. A page reached from a
-  // mega-menu marks the link that owns that menu.
-  document.querySelectorAll('.pillnav-link').forEach(function (el) { el.classList.remove('active'); });
-  document.querySelectorAll('.mega-link').forEach(function (el) { el.classList.remove('current'); });
-
-  const topLink = document.querySelector('.pillnav-links > .pillnav-link[data-page="' + page + '"]');
-  if (topLink) topLink.classList.add('active');
-
-  const inMenu = document.querySelector('.mega-link[data-page="' + page + '"]');
-  if (inMenu) {
-    inMenu.classList.add('current');
-    inMenu.closest('.pillnav-item').querySelector('.pillnav-link').classList.add('active');
-  }
+  highlightNav(page);
 
   renderCrumbs();
   pushNext = true;
@@ -1813,126 +1684,113 @@ function showPage(page) {
 }
 
 document.querySelectorAll('[data-page]').forEach(function (el) {
-  el.addEventListener('click', function () { showPage(el.dataset.page); closeMenus(); });
+  el.addEventListener('click', function () { showPage(el.dataset.page); });
 });
 
-// ---- Mega-menus -----------------------------------------------------------
-// Each nav link with a chevron owns a panel. They open on hover and on click,
-// and close on outside click, on Escape and when focus leaves the item.
-const navItems = [...document.querySelectorAll('.pillnav-item')];
+// ---- Left sidebar nav (353:10279) ---------------------------------------
+// One list drives the markup, the expand/collapse, the highlighting and the
+// auto-open, so the order here is the order on screen. An entry with no
+// `page` is in the design but has no screen behind it yet: it renders, and
+// says so, rather than pretending to go somewhere.
+const NAV = [
+  { id: 'home', label: 'Home', icon: 'home', page: 'home' },
+  { id: 'clients', label: 'Clients', icon: 'clients', items: [
+      { label: 'Add New Client' }, { label: 'Documents' }, { label: 'Keys' },
+      { label: 'Pet List', page: 'petlist' }, { label: 'Vet List' } ] },
+  { id: 'schedule', label: 'Schedule', icon: 'schedule', items: [
+      { label: 'Calendar', page: 'calendar' }, { label: 'Daily Summary' },
+      { label: 'Time Off' }, { label: 'My Schedule' } ] },
+  { id: 'invoice', label: 'Invoice', icon: 'invoice', items: [
+      { label: 'Invoices', page: 'invoicing' }, { label: 'Bulk Invoicing' } ] },
+  { id: 'staff', label: 'Staff', icon: 'staff', items: [
+      { label: 'Staff List', page: 'staff' }, { label: 'Add new Staff' },
+      { label: 'Documents' }, { label: 'Happiness' },
+      { label: 'Pay Center' }, { label: 'My Pay' } ] },
+  { id: 'services', label: 'Services', icon: 'services', items: [
+      { label: 'Services & Holidays', page: 'services' }, { label: 'Package' } ] },
+  { id: 'reports', label: 'Reports', icon: 'reports', items: [
+      { label: 'Financial' }, { label: 'Schedule' },
+      { label: 'Staff & Clients' }, { label: 'Time' } ] },
+  { id: 'messages', label: 'Messages', icon: 'messages' },
+  { id: 'notification', label: 'Notification', icon: 'notifications', bell: true },
+  { id: 'settings', label: 'Settings', icon: 'settings', chevron: false }
+];
 
-// Closing is deferred so a brief slip off the link or panel does not shut
-// the menu mid-reach. Any re-entry cancels the pending close.
-let menuCloseTimer = null;
+const navMain = document.getElementById('nav-main');
+const SOON = 'Not built yet';
 
-function cancelClose() { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
-
-function scheduleClose() {
-  cancelClose();
-  menuCloseTimer = setTimeout(function () { closeMenus(); }, 200);
+function navRowHTML(g) {
+  const dot = g.bell ? '<span class="nav-dot" id="bell-dot" hidden></span>' : '';
+  const ico = '<span class="nav-ico' + (g.bell ? ' bell-ico' : '') +
+              '" style="--ico:url(\'assets/nav-' + g.icon + '.svg\')">' + dot + '</span>';
+  const chev = (g.items || g.bell) ? '<span class="nav-chev"></span>' : '';
+  const soon = !g.items && !g.bell && !g.page;
+  let attrs = ' type="button" data-group="' + g.id + '"';
+  if (g.items) attrs += ' aria-expanded="false" aria-controls="nav-sub-' + g.id + '"';
+  if (g.bell) attrs += ' id="bell-btn" aria-haspopup="true" aria-expanded="false"';
+  if (g.page) attrs += ' data-nav-page="' + g.page + '"';
+  if (soon) attrs += ' aria-disabled="true" title="' + SOON + '"';
+  return '<button class="nav-row' + (g.bell ? ' bell' : '') + (soon ? ' soon' : '') + '"' +
+         attrs + '>' + ico + '<span class="label">' + esc(g.label) + '</span>' + chev + '</button>';
 }
 
-function closeMenus(except) {
-  cancelClose();
-  navItems.forEach(function (item) {
-    if (item === except) return;
-    item.querySelector('.megamenu').classList.remove('open');
-    const btn = item.querySelector('.pillnav-link');
-    btn.setAttribute('aria-expanded', 'false');
-    const chev = btn.querySelector('.chev');
-    if (chev) chev.src = 'assets/expand_more.svg';
-  });
+function navSubHTML(g) {
+  if (!g.items) return '';
+  return '<div class="nav-sub" id="nav-sub-' + g.id + '" hidden>' +
+    g.items.map(function (it) {
+      return '<button class="nav-sub-row' + (it.page ? '' : ' soon') + '" type="button"' +
+        (it.page ? ' data-nav-page="' + it.page + '"'
+                 : ' aria-disabled="true" title="' + SOON + '"') + '>' +
+        esc(it.label) + '</button>';
+    }).join('') + '</div>';
 }
 
-// The panel is a wide slab centred under the link group, as in the frame -
-// not tucked under its own link. It stays a child of its nav item so the
-// pointer never leaves the item on the way down to it.
-function positionMenu(panel) {
-  panel.style.left = '0px';
-  const item = panel.closest('.pillnav-item');
-  const links = document.querySelector('.pillnav-links');
-  const bar = document.querySelector('.pillnav');
-  const itemRect = item.getBoundingClientRect();
-  const linksRect = links.getBoundingClientRect();
-  const barRect = bar.getBoundingClientRect();
-  const w = panel.offsetWidth;
-  const margin = 24;
-  let left = linksRect.left + (linksRect.width - w) / 2;
-  left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
-  panel.style.left = Math.round(left - itemRect.left) + 'px';
+function renderSidenav() {
+  navMain.innerHTML = NAV.map(function (g) {
+    return '<div class="nav-group" data-group="' + g.id + '">' +
+           navRowHTML(g) + navSubHTML(g) + '</div>';
+  }).join('');
 
-  // 6px below the bar, not below the link - so the bridge has to reach back
-  // up past the rest of the pill to the link's own bottom edge.
-  const gap = parseFloat(getComputedStyle(panel).getPropertyValue('--menu-gap')) || 6;
-  const top = barRect.bottom + gap - itemRect.top;
-  panel.style.top = Math.round(top) + 'px';
-  panel.style.setProperty('--menu-bridge', Math.round(top - itemRect.height) + 'px');
-}
-
-function openMenu(item) {
-  cancelClose();
-  closeMenus(item);
-  const panel = item.querySelector('.megamenu');
-  panel.classList.add('open');
-  const btn = item.querySelector('.pillnav-link');
-  btn.setAttribute('aria-expanded', 'true');
-  const chev = btn.querySelector('.chev');
-  if (chev) chev.src = 'assets/expand_less.svg';
-  positionMenu(panel);
-}
-
-function toggleMenu(item) {
-  const open = item.querySelector('.megamenu').classList.contains('open');
-  if (open) closeMenus(); else openMenu(item);
-}
-
-navItems.forEach(function (item) {
-  const btn = item.querySelector('.pillnav-link');
-
-  item.addEventListener('mouseenter', function () { cancelClose(); openMenu(item); });
-  item.addEventListener('mouseleave', scheduleClose);
-
-  // The link itself navigates; the chevron opens the menu.
-  btn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (e.target.closest('.chev')) { toggleMenu(item); return; }
-    const page = btn.dataset.goto;
-    if (page) { showPage(page); closeMenus(); }
-    else { toggleMenu(item); }
+  navMain.querySelectorAll('[data-nav-page]').forEach(function (el) {
+    el.addEventListener('click', function () { showPage(el.dataset.navPage); });
   });
 
-  btn.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      openMenu(item);
-      const first = item.querySelector('.mega-link');
-      if (first) first.focus();
-    }
-  });
-
-  // Tabbing out of the item closes its panel.
-  item.addEventListener('focusout', function (e) {
-    if (!item.contains(e.relatedTarget)) {
-      item.querySelector('.megamenu').classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-      const chev = btn.querySelector('.chev');
-      if (chev) chev.src = 'assets/expand_more.svg';
-    }
-  });
-
-  item.querySelectorAll('.mega-link').forEach(function (link, i, all) {
-    link.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); (all[i + 1] || all[0]).focus(); }
-      if (e.key === 'ArrowUp')   { e.preventDefault(); (all[i - 1] || all[all.length - 1]).focus(); }
+  NAV.forEach(function (g) {
+    if (!g.items) return;
+    const row = navMain.querySelector('.nav-row[data-group="' + g.id + '"]');
+    row.addEventListener('click', function () {
+      openSection(row.getAttribute('aria-expanded') === 'true' ? null : g.id);
     });
   });
-});
+}
 
-// The panel is centred on the link group, so a resize moves it.
-window.addEventListener('resize', function () {
-  const open = document.querySelector('.megamenu.open');
-  if (open) positionMenu(open);
-});
+// Only one section is ever open, so opening one closes the rest.
+function openSection(id) {
+  NAV.forEach(function (g) {
+    if (!g.items) return;
+    const on = g.id === id;
+    navMain.querySelector('.nav-row[data-group="' + g.id + '"]')
+      .setAttribute('aria-expanded', on ? 'true' : 'false');
+    document.getElementById('nav-sub-' + g.id).hidden = !on;
+  });
+}
+
+// The section holding the current page opens itself, on a click and on a
+// direct link alike, because this runs from showPage.
+function highlightNav(page) {
+  navMain.querySelectorAll('.current').forEach(function (el) { el.classList.remove('current'); });
+  const sub = navMain.querySelector('.nav-sub-row[data-nav-page="' + page + '"]');
+  const top = navMain.querySelector('.nav-row[data-nav-page="' + page + '"]');
+  if (sub) {
+    sub.classList.add('current');
+    openSection(sub.closest('.nav-group').dataset.group);
+  } else {
+    if (top) top.classList.add('current');
+    openSection(null);
+  }
+}
+
+renderSidenav();
 
 overlay.addEventListener('click', function (e) {
   if (e.target === overlay) closeModal();
@@ -2109,7 +1967,6 @@ function closeCategoryModal() { catOverlay.classList.remove('open'); }
 
 document.addEventListener('click', function () {
   document.querySelectorAll('.dd.open').forEach(function (d) { d.classList.remove('open'); });
-  closeMenus();
   closeNotifPanel();
 });
 
@@ -2142,9 +1999,6 @@ document.addEventListener('keydown', function (e) {
   if (svcOverlay.classList.contains('open')) closeServiceModal();
   if (catOverlay.classList.contains('open')) closeCategoryModal();
   if (notifPanel.classList.contains('open')) { closeNotifPanel(); bellBtn.focus(); }
-  // Escape also shuts an open mega-menu, returning focus to its link.
-  const openItem = navItems.find(function (i) { return i.querySelector('.megamenu').classList.contains('open'); });
-  if (openItem) { closeMenus(); openItem.querySelector('.pillnav-link').focus(); }
 });
 
 // ===== Home ===============================================================
@@ -2294,16 +2148,27 @@ function renderHome() {
 
 function dashOpenCalendarToday() { showPage('calendar'); goToday(); }
 
-// ---- Notifications panel in the nav -------------------------------------
+// ---- Notifications flyout -----------------------------------------------
+// The panel is a child of .app rather than of the sidebar, because the
+// sidebar scrolls its own overflow and would clip it. Position is read off
+// the bell row each time it opens.
 const bellBtn = document.getElementById('bell-btn');
 const notifPanel = document.getElementById('notif-panel');
+let notifDotCleared = false;
+
+function unreadNotifs() {
+  return DATA.notifications.filter(function (n) { return n.unread; }).length;
+}
+
+function syncBellDot() {
+  const n = notifDotCleared ? 0 : unreadNotifs();
+  document.getElementById('bell-dot').hidden = n === 0;
+  bellBtn.setAttribute('aria-label', n ? 'Notification, ' + n + ' unread' : 'Notification');
+}
 
 function renderNotifPanel() {
   const ns = DATA.notifications;
-  const unread = ns.filter(function (n) { return n.unread; }).length;
-  document.getElementById('bell-dot').hidden = unread === 0;
-  bellBtn.setAttribute('aria-label', unread
-    ? 'Notifications, ' + unread + ' unread' : 'Notifications');
+  syncBellDot();
   const list = document.getElementById('notif-list');
   list.innerHTML = ns.length
     ? ns.map(function (n, i) {
@@ -2321,17 +2186,29 @@ function renderNotifPanel() {
   });
 }
 
+function placeNotifPanel() {
+  const row = bellBtn.getBoundingClientRect();
+  const side = document.getElementById('sidenav').getBoundingClientRect();
+  const h = notifPanel.offsetHeight;
+  const margin = 24;
+  let top = Math.min(row.top, window.innerHeight - h - margin);
+  notifPanel.style.left = Math.round(side.right + 8) + 'px';
+  notifPanel.style.top = Math.round(Math.max(margin, top)) + 'px';
+}
+
 function closeNotifPanel() {
   notifPanel.classList.remove('open');
   bellBtn.setAttribute('aria-expanded', 'false');
 }
 
 function toggleNotifPanel() {
-  const open = notifPanel.classList.contains('open');
-  if (open) { closeNotifPanel(); return; }
-  closeMenus();
+  if (notifPanel.classList.contains('open')) { closeNotifPanel(); return; }
   notifPanel.classList.add('open');
   bellBtn.setAttribute('aria-expanded', 'true');
+  placeNotifPanel();
+  // Opening it is the acknowledgement, so the dot goes.
+  notifDotCleared = true;
+  syncBellDot();
 }
 
 bellBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleNotifPanel(); });
@@ -2339,6 +2216,9 @@ notifPanel.addEventListener('click', function (e) { e.stopPropagation(); });
 document.getElementById('notif-all').addEventListener('click', function () {
   closeNotifPanel();
   showPage('home');
+});
+window.addEventListener('resize', function () {
+  if (notifPanel.classList.contains('open')) placeNotifPanel();
 });
 
 // ---- Back button + breadcrumbs -------------------------------------------
