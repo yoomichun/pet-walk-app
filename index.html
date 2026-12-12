@@ -67,6 +67,16 @@
      Foundations "Elevation 1" style and is two layered shadows. */
   --shadow-elevation-1: 0 2px 16px 0 rgba(23, 24, 24, 0.05), 0 1px 4px 0 rgba(23, 24, 24, 0.04);
   --shadow-toggle: 0 1px 2px 0 rgba(0, 0, 0, 0.051);
+
+  /* ---- Motion ----
+     Every duration here is under 250ms: moving around the app should feel
+     answered, not animated. One ease-out curve for the lot, and nothing
+     overshoots. The whole set is switched off for prefers-reduced-motion
+     in a block at the end of this stylesheet. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur-page: 200ms;   /* a page arriving */
+  --dur-panel: 200ms;  /* a section or flyout opening */
+  --dur-state: 150ms;  /* hover and active states */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -88,7 +98,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .nav-main { display: flex; flex-direction: column; gap: 8px; }
 .nav-group { display: flex; flex-direction: column; }
 
-.nav-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-surface); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); text-align: left; cursor: pointer; }
+.nav-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-surface); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); text-align: left; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .nav-row .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-row:hover { background: var(--nav-sub-current); border-radius: var(--radius-8); }
 .nav-row:focus-visible { outline: 2px solid var(--action-primary); outline-offset: -2px; }
@@ -99,20 +109,25 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 .nav-ico, .nav-chev { flex-shrink: 0; width: 16px; height: 16px; background-color: var(--nav-icon);
   -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
-.nav-chev { --ico: url('/assets/nav-chevron-right.svg'); background-color: var(--chev-ink); }
+/* One chevron asset for both states: open turns it a quarter turn down
+   rather than swapping in a second file, so the corner never jumps. */
+.nav-chev { --ico: url('/assets/nav-chevron-right.svg'); background-color: var(--chev-ink); transition: transform var(--dur-panel) ease, background-color var(--dur-state) ease; }
 .nav-row[aria-expanded="true"] .nav-ico,
 .nav-row[aria-expanded="true"] .nav-chev { background-color: var(--inverted); }
-.nav-row[aria-expanded="true"] .nav-chev { --ico: url('/assets/nav-chevron-down.svg'); }
+.nav-row[aria-expanded="true"] .nav-chev { transform: rotate(90deg); }
 /* The bell's panel flies out sideways, so its chevron keeps pointing right. */
-.nav-row.bell[aria-expanded="true"] .nav-chev { --ico: url('/assets/nav-chevron-right.svg'); }
+.nav-row.bell[aria-expanded="true"] .nav-chev { transform: none; }
 
 .nav-ico.bell-ico { position: relative; overflow: visible; }
 .nav-dot { position: absolute; top: -1px; right: -2px; width: 8px; height: 8px; border-radius: 16px; background: var(--badge-red); }
 .nav-dot[hidden] { display: none; }
 
-.nav-sub { display: flex; flex-direction: column; overflow: hidden; border-radius: 0 0 var(--radius-8) var(--radius-8); }
+/* The height is animated from script, which measures the list and then
+   hands it back to `auto`, so a section can grow later without being
+   pinned to a stale pixel value. */
+.nav-sub { display: flex; flex-direction: column; overflow: hidden; border-radius: 0 0 var(--radius-8) var(--radius-8); transition: height var(--dur-panel) ease; }
 .nav-sub[hidden] { display: none; }
-.nav-sub-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-sub-bg); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); text-align: left; cursor: pointer; }
+.nav-sub-row { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 8px 12px; background: var(--nav-sub-bg); border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); text-align: left; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 /* The design leaves the parent's icon slot empty on a sub-row, so every
    label in the list lines up on the same edge. */
 .nav-sub-row::before { content: ''; flex-shrink: 0; width: 16px; }
@@ -170,6 +185,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .dtbl .arrow { width: 78px; }
 .dtbl .arrow img { display: block; }
 .dtbl tr.go { cursor: pointer; }
+.dtbl tr.go td { transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .dtbl tr.go:hover td { background: #FAF8FC; }
 .dash-badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 12px; background: #E6F4EA; color: #137333; font-size: 12px; font-weight: 600; line-height: 1; }
 .dash-viewall { padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--link); cursor: pointer; }
@@ -188,11 +204,17 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* ---- Notifications flyout ----
    Sits beside the sidebar rather than inside it: the sidebar scrolls its
    own overflow, which would clip a child. JS places it off the bell row. */
-.notif-panel { position: fixed; z-index: 70; display: none; width: 380px; max-width: calc(100vw - 2 * var(--app-inset)); padding: 8px 0; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); }
-.notif-panel.open { display: block; }
+/* The flyout slides in from the content's left edge and fades. It stays in
+   the layout while closed (hidden by `visibility`, so it is out of the tab
+   order and takes no clicks) because the open script measures its height to
+   place it. */
+.notif-panel { position: fixed; z-index: 70; width: 380px; max-width: calc(100vw - 2 * var(--app-inset)); padding: 8px 0; background: #fff; border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1);
+  visibility: hidden; opacity: 0; transform: translateX(-8px);
+  transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
+.notif-panel.open { visibility: visible; opacity: 1; transform: none; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s; }
 .notif-head { padding: 8px 16px; font-family: var(--font-brand); font-size: 16px; font-weight: 400; color: var(--brand-bark); }
 .notif-list { max-height: 320px; overflow: auto; }
-.notif-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 16px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; }
+.notif-item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 16px; background: none; border: none; font-family: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .notif-item:hover, .notif-item:focus-visible { background: #FAF8FC; outline: none; }
 .notif-item .when { font-size: 12px; line-height: 16px; color: var(--nav-link-active); }
 .notif-item .what { font-size: 14px; line-height: 20px; color: var(--text-main); white-space: normal; }
@@ -231,18 +253,27 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .pghead-title { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; white-space: nowrap; }
 
 /* ---- Page header buttons, 156:4210 (secondary) and 156:4215 (primary) ---- */
-.btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; background: #fff; border: 1px solid var(--nav-sub-current); border-radius: 999px; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); white-space: nowrap; cursor: pointer; }
+.btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; background: #fff; border: 1px solid var(--nav-sub-current); border-radius: 999px; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
 .btn-pill img { display: block; }
 .btn-pill:hover { background: #F7F4FA; }
 .btn-pill:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
 .btn-pill.primary { background: var(--action-primary); border-color: var(--action-primary); color: var(--inverted); }
 .btn-pill.primary:hover { background: #5C4A6C; }
 
-.shell { flex: 1; display: flex; overflow: hidden; }
+.shell { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 
-.main { flex: 1; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
-.page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
-.page.active { display: flex; }
+/* The card takes its height from the viewport, and .main keeps a floor of
+   its own, so a shorter page fading in cannot collapse the area underneath
+   it while the new one is still arriving. */
+.main { flex: 1; min-height: 240px; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+.page { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
+/* A page arrives with a short fade and an 8px lift. Only the content area
+   moves - the sidebar and the page background behind it stay put. */
+.page.active { display: flex; animation: page-in var(--dur-page) var(--ease-out) both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
 
 /* ---- Calendar header tools (77:2564 / 77:2565) ---- */
 .cal-tools { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--page-inset) 16px; flex-shrink: 0; }
@@ -259,7 +290,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* View Toggle, I364:19645;154:2365 - a lilac track, dark labels, and the
    selected tab a white pill with the accent on it. */
 .view-toggle { display: flex; align-items: center; justify-content: space-between; gap: 2px; background: var(--nav-sub-current); border-radius: 8px; padding: 2px; width: 185px; }
-.view-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border: none; background: none; border-radius: 6px; font-family: inherit; font-size: 14px; line-height: 1; color: var(--brand-bark); cursor: pointer; }
+.view-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border: none; background: none; border-radius: 6px; font-family: inherit; font-size: 14px; line-height: 1; color: var(--brand-bark); cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .view-tab:hover:not(.active) { background: rgba(255, 255, 255, 0.45); }
 .view-tab.active { background: #fff; color: var(--tertiary); font-weight: 600; box-shadow: var(--shadow-toggle); }
 .add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; background: var(--tertiary); border: none; border-radius: 4px; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -357,7 +388,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .topbar { background: #fff; padding: 0 var(--page-inset) 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-shrink: 0; }
 .topbar-left { display: flex; align-items: center; gap: 12px; }
 .page-title { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; }
-.tb-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text-secondary); }
+.tb-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text-secondary); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
 .tb-btn:hover { background: var(--light-bg); }
 .tb-btn.active { background: var(--tertiary); color: #fff; border-color: var(--tertiary); }
 .page-body { flex: 1; overflow: auto; padding: 0 var(--page-inset) var(--page-inset); background: #fff; }
@@ -376,7 +407,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tbl th { text-align: left; font-size: 14px; font-weight: 600; color: var(--text-secondary); padding: 14px 24px; background: var(--table-cell-bg); border-bottom: 1px solid var(--border); }
 /* 48px rows: the vertical padding is the row height here, so it cannot
    also sit on the cell box or every row grows to 55. */
-.tbl td { font-size: 14px; line-height: 16px; color: var(--text-main); height: 48px; padding: 0 24px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl td { font-size: 14px; line-height: 16px; color: var(--text-main); height: 48px; padding: 0 24px; border-bottom: 1px solid var(--border); vertical-align: middle; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .tbl tbody tr:nth-child(even) td { background: var(--table-cell-bg); }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl .num { text-align: right; font-weight: 600; }
@@ -529,6 +560,22 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .dd-opt:hover { background: var(--light-bg); }
 .dd-opt .dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
 .cat-swatch .dot.empty, .dd-opt .dot.empty { background: #E2E8F0; }
+/* ===== Reduced motion ==============================================
+   Anyone who has asked their system for less movement gets none of the
+   above: states change instantly, pages appear without a fade, and the
+   sections and flyout open and close with no travel. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .page.active { animation: none; }
+  .nav-chev { transition: none; }
+  .notif-panel { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -1789,6 +1836,49 @@ function renderSidenav() {
   });
 }
 
+// Someone who has asked their system for less movement gets the end state
+// straight away. Read live, so flipping the setting takes effect at once.
+function noMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// The sub-list auto-opens on load and on every direct link, and a slide on
+// first paint would just look like the page settling. Animation starts once
+// the first route has been applied.
+let navAnimate = false;
+
+// Expand and collapse by animating the real height. `hidden` still carries
+// the state for assistive tech - it comes off before the open and goes on
+// after the collapse has played, so nothing is read out mid-slide. The
+// height is handed back to `auto` at the end so a list that grows later
+// is not pinned to the pixel value measured here.
+function slideSub(el, open) {
+  if (open === !el.hidden && !el.sliding) return;
+  if (el.slideEnd) { el.removeEventListener('transitionend', el.slideEnd); el.slideEnd = null; }
+  el.sliding = false;
+  if (!navAnimate || noMotion()) {
+    el.style.height = '';
+    el.hidden = !open;
+    return;
+  }
+  const from = open ? 0 : el.getBoundingClientRect().height;
+  if (open) el.hidden = false;
+  const to = open ? el.scrollHeight : 0;
+  el.style.height = from + 'px';
+  void el.offsetHeight;          // commit the start height before changing it
+  el.style.height = to + 'px';
+  el.sliding = true;
+  el.slideEnd = function (e) {
+    if (e.target !== el || e.propertyName !== 'height') return;
+    el.removeEventListener('transitionend', el.slideEnd);
+    el.slideEnd = null;
+    el.sliding = false;
+    el.style.height = '';
+    if (!open) el.hidden = true;
+  };
+  el.addEventListener('transitionend', el.slideEnd);
+}
+
 // Only one section is ever open, so opening one closes the rest. An open
 // section is the one highlighted thing in the list: a top-level page keeps
 // its own tint only while nothing is expanded, so Home does not sit lit up
@@ -1799,7 +1889,7 @@ function openSection(id) {
     const on = g.id === id;
     navMain.querySelector('.nav-row[data-group="' + g.id + '"]')
       .setAttribute('aria-expanded', on ? 'true' : 'false');
-    document.getElementById('nav-sub-' + g.id).hidden = !on;
+    slideSub(document.getElementById('nav-sub-' + g.id), on);
   });
   const top = navMain.querySelector('.nav-row[data-nav-page="' + currentPage + '"]');
   if (top) top.classList.toggle('current', !id);
@@ -2332,6 +2422,8 @@ document.addEventListener('DOMContentLoaded', function () {
   renderNotifPanel();
   redirectLegacyHash();
   applyRoute();
+  // From here on the sidebar animates; the opening state above was instant.
+  navAnimate = true;
 });
 </script>
 </body>
