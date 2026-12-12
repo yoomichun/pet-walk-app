@@ -99,12 +99,12 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 .nav-ico, .nav-chev { flex-shrink: 0; width: 16px; height: 16px; background-color: var(--nav-icon);
   -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
-.nav-chev { --ico: url('assets/nav-chevron-right.svg'); background-color: var(--chev-ink); }
+.nav-chev { --ico: url('/assets/nav-chevron-right.svg'); background-color: var(--chev-ink); }
 .nav-row[aria-expanded="true"] .nav-ico,
 .nav-row[aria-expanded="true"] .nav-chev { background-color: var(--inverted); }
-.nav-row[aria-expanded="true"] .nav-chev { --ico: url('assets/nav-chevron-down.svg'); }
+.nav-row[aria-expanded="true"] .nav-chev { --ico: url('/assets/nav-chevron-down.svg'); }
 /* The bell's panel flies out sideways, so its chevron keeps pointing right. */
-.nav-row.bell[aria-expanded="true"] .nav-chev { --ico: url('assets/nav-chevron-right.svg'); }
+.nav-row.bell[aria-expanded="true"] .nav-chev { --ico: url('/assets/nav-chevron-right.svg'); }
 
 .nav-ico.bell-ico { position: relative; overflow: visible; }
 .nav-dot { position: absolute; top: -1px; right: -2px; width: 8px; height: 8px; border-radius: 16px; background: var(--badge-red); }
@@ -519,7 +519,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   <div class="workspace">
   <div class="crumbbar" id="crumbbar" hidden>
     <button class="crumb-back" id="crumb-back" type="button">
-      <img src="assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
+      <img src="/assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
     </button>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
   </div>
@@ -599,27 +599,27 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
             <div class="dash-card">
               <p class="dash-card-label">Revenue this month</p>
               <div class="dash-amount"><span class="dash-big" id="dash-revenue">$0.</span><span class="dash-cents" id="dash-revenue-c">00</span></div>
-              <button class="dash-see" data-page="invoicing">See details <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="dash-see" data-page="invoicing">See details <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
             </div>
             <div class="dash-card">
               <p class="dash-card-label">Unpaid Invoices</p>
               <div class="dash-amount"><span class="dash-big" id="dash-unpaid">$0.</span><span class="dash-cents" id="dash-unpaid-c">00</span></div>
-              <button class="dash-see" data-page="invoicing">Get paid <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="dash-see" data-page="invoicing">Get paid <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
             </div>
             <div class="dash-card">
               <p class="dash-card-label">Clients today</p>
               <div class="dash-amount"><span class="dash-big" id="dash-clients">0</span></div>
-              <button class="dash-see" onclick="dashOpenCalendarToday()">Check who <img src="assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="dash-see" onclick="dashOpenCalendarToday()">Check who <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
             </div>
           </div>
 
           <div class="dash-quick">
             <p class="dash-quick-title">Quick actions</p>
             <div class="dash-quick-row">
-              <button class="qa" onclick="openModal()">Add schedule <img src="assets/calendar_month.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="petlist">Add client <img src="assets/add.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="invoicing">Create invoice <img src="assets/payments.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="petlist">Send message <img src="assets/mail.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" onclick="openModal()">Add schedule <img src="/assets/calendar_month.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="petlist">Add client <img src="/assets/add.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="invoicing">Create invoice <img src="/assets/payments.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="qa" data-page="petlist">Send message <img src="/assets/mail.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
             </div>
           </div>
 
@@ -627,7 +627,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
             <section class="dash-mod">
               <div class="dash-mod-head">
                 <h2 class="dash-mod-title">Today's schedule</h2>
-                <div class="dash-mod-date"><span id="dash-date"></span><img src="assets/calendar_month_24.svg" width="24" height="24" alt="" aria-hidden="true" /></div>
+                <div class="dash-mod-date"><span id="dash-date"></span><img src="/assets/calendar_month_24.svg" width="24" height="24" alt="" aria-hidden="true" /></div>
               </div>
               <div class="dash-tv">
                 <table class="dtbl" id="dash-schedule">
@@ -1722,14 +1722,14 @@ const SOON = 'Not built yet';
 function navRowHTML(g) {
   const dot = g.bell ? '<span class="nav-dot" id="bell-dot" hidden></span>' : '';
   const ico = '<span class="nav-ico' + (g.bell ? ' bell-ico' : '') +
-              '" style="--ico:url(\'assets/nav-' + g.icon + '.svg\')">' + dot + '</span>';
+              '" style="--ico:url(\'/assets/nav-' + g.icon + '.svg\')">' + dot + '</span>';
   const chev = (g.items || g.bell) ? '<span class="nav-chev"></span>' : '';
   const soon = !g.items && !g.bell && !g.page;
   let attrs = ' type="button" data-group="' + g.id + '"';
   if (g.items) attrs += ' aria-expanded="false" aria-controls="nav-sub-' + g.id + '"';
   if (g.bell) attrs += ' id="bell-btn" aria-haspopup="true" aria-expanded="false"';
   if (g.page) attrs += ' data-nav-page="' + g.page + '"';
-  if (soon) attrs += ' aria-disabled="true" title="' + SOON + '"';
+  if (soon) attrs += ' aria-disabled="true" title="' + SOON + '" aria-label="' + esc(g.label) + ', not built yet"';
   return '<button class="nav-row' + (g.bell ? ' bell' : '') + (soon ? ' soon' : '') + '"' +
          attrs + '>' + ico + '<span class="label">' + esc(g.label) + '</span>' + chev + '</button>';
 }
@@ -1740,7 +1740,7 @@ function navSubHTML(g) {
     g.items.map(function (it) {
       return '<button class="nav-sub-row' + (it.page ? '' : ' soon') + '" type="button"' +
         (it.page ? ' data-nav-page="' + it.page + '"'
-                 : ' aria-disabled="true" title="' + SOON + '"') + '>' +
+                 : ' aria-disabled="true" title="' + SOON + '" aria-label="' + esc(it.label) + ', not built yet"') + '>' +
         esc(it.label) + '</button>';
     }).join('') + '</div>';
 }
@@ -2122,7 +2122,7 @@ function renderHome() {
            (off ? ' disabled' : ' data-page="' + t.page + '"') + '>' +
            '<span class="txt"><span class="label">' + esc(t.label) + '</span>' +
            (t.n > 0 ? '<span class="todo-count">' + t.n + '</span>' : '') + '</span>' +
-           '<img src="assets/' + (off ? 'arrow_forward_disabled' : 'arrow_forward') +
+           '<img src="/assets/' + (off ? 'arrow_forward_disabled' : 'arrow_forward') +
            '.svg" width="16" height="16" alt="" aria-hidden="true" /></button>';
   }).join('');
   document.querySelectorAll('#dash-todo .todo-row[data-page]').forEach(function (el) {
@@ -2135,7 +2135,7 @@ function renderHome() {
     return '<tr class="go" data-notif="' + i + '">' +
       '<td>' + whenLabel(n.at) + '</td>' +
       '<td>' + esc(n.text) + '</td>' +
-      '<td class="arrow"><img src="assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /></td>' +
+      '<td class="arrow"><img src="/assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /></td>' +
       '</tr>';
   });
   const nbody = document.querySelector('#dash-notifs tbody');
