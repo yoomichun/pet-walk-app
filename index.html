@@ -1764,7 +1764,10 @@ function renderSidenav() {
   });
 }
 
-// Only one section is ever open, so opening one closes the rest.
+// Only one section is ever open, so opening one closes the rest. An open
+// section is the one highlighted thing in the list: a top-level page keeps
+// its own tint only while nothing is expanded, so Home does not sit lit up
+// next to the section you just opened.
 function openSection(id) {
   NAV.forEach(function (g) {
     if (!g.items) return;
@@ -1773,6 +1776,8 @@ function openSection(id) {
       .setAttribute('aria-expanded', on ? 'true' : 'false');
     document.getElementById('nav-sub-' + g.id).hidden = !on;
   });
+  const top = navMain.querySelector('.nav-row[data-nav-page="' + currentPage + '"]');
+  if (top) top.classList.toggle('current', !id);
 }
 
 // The section holding the current page opens itself, on a click and on a
@@ -1780,12 +1785,10 @@ function openSection(id) {
 function highlightNav(page) {
   navMain.querySelectorAll('.current').forEach(function (el) { el.classList.remove('current'); });
   const sub = navMain.querySelector('.nav-sub-row[data-nav-page="' + page + '"]');
-  const top = navMain.querySelector('.nav-row[data-nav-page="' + page + '"]');
   if (sub) {
     sub.classList.add('current');
     openSection(sub.closest('.nav-group').dataset.group);
   } else {
-    if (top) top.classList.add('current');
     openSection(null);
   }
 }
