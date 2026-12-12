@@ -59,7 +59,7 @@
   --sidenav-width: 212px;      /* Left Nav, 353:10279 */
   --sidenav-gap: 48px;         /* nav to page card, from 353:10276 */
   --app-inset: 24px;
-  --page-inset: 48px;          /* side padding on page content below the nav */
+  --page-inset: 40px;          /* side padding on page content below the nav */
   --radius-8: 8px;             /* radius/8 */
 
   /* ---- Elevation ----
@@ -209,15 +209,34 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* ---- Back button + breadcrumbs ----
    One bar for the whole app, directly under the nav and lined up with the
    page content, so every page gets it - including any added later. */
-.crumbbar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 24px var(--page-inset) 16px; flex-wrap: wrap; }
+.crumbbar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: var(--page-inset) var(--page-inset) 16px; flex-wrap: wrap; }
 .crumbbar[hidden] { display: none; }
-.crumb-back { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: 999px; background: var(--action-primary); color: var(--inverted); font-family: inherit; font-size: 14px; line-height: 24px; cursor: pointer; flex-shrink: 0; }
-.crumb-back img { display: block; transform: scaleX(-1); }
-.crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; line-height: 24px; }
-.crumbs .sep { color: var(--nav-link); }
-.crumbs button { padding: 0; background: none; border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--nav-link-active); cursor: pointer; }
+/* A text link with a left chevron - no pill, no background. */
+.crumb-back { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: none; background: none; color: var(--action-primary); font-family: inherit; font-size: 12px; line-height: 16px; cursor: pointer; flex-shrink: 0; }
+.crumb-back img { display: block; }
+.crumb-back:hover, .crumb-back:focus-visible { text-decoration: underline; outline: none; }
+/* Links carry the weight; the current page is the same muted purple at
+   regular weight, which is what reads as lighter in the frame. */
+.crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px; font-size: 12px; line-height: 16px; color: var(--nav-link-active); }
+.crumbs .sep { color: var(--nav-link-active); }
+.crumbs button { padding: 0; background: none; border: none; font-family: inherit; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--nav-link-active); cursor: pointer; }
 .crumbs button:hover, .crumbs button:focus-visible { text-decoration: underline; outline: none; }
-.crumbs .current { color: var(--brand-bark); font-weight: 600; }
+.crumbs .current { font-weight: 400; color: var(--nav-link-active); }
+
+/* ---- Page header, Figma 378:22260 ----
+   Title (plus any inline tools) on the left, action buttons hard right. */
+.pghead { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--page-inset) 16px; }
+.pghead-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.pghead-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.pghead-title { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; white-space: nowrap; }
+
+/* ---- Page header buttons, 156:4210 (secondary) and 156:4215 (primary) ---- */
+.btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; background: #fff; border: 1px solid var(--nav-sub-current); border-radius: 999px; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--action-primary); white-space: nowrap; cursor: pointer; }
+.btn-pill img { display: block; }
+.btn-pill:hover { background: #F7F4FA; }
+.btn-pill:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
+.btn-pill.primary { background: var(--action-primary); border-color: var(--action-primary); color: var(--inverted); }
+.btn-pill.primary:hover { background: #5C4A6C; }
 
 .shell { flex: 1; display: flex; overflow: hidden; }
 
@@ -226,7 +245,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .page.active { display: flex; }
 
 /* ---- Calendar header tools (77:2564 / 77:2565) ---- */
-.cal-tools { display: flex; align-items: center; justify-content: space-between; padding: 24px var(--page-inset) 0; flex-shrink: 0; }
+.cal-tools { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--page-inset) 16px; flex-shrink: 0; }
 .tools-left { display: flex; align-items: center; gap: 16px; }
 #month-label { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; white-space: nowrap; }
 .tools-left .buttons { display: flex; align-items: center; gap: 24px; }
@@ -300,8 +319,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
 .overlay.open { display: flex; }
 .modal { background: #fff; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15); width: 560px; max-width: 100%; max-height: 100%; overflow: auto; }
-.modal-header { background: var(--main-dark); display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; }
-.modal-header h3 { font-size: 20px; font-weight: 600; color: #fff; }
+.modal-header { background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 8px; }
+.modal-header h3 { font-size: 20px; font-weight: 600; color: #1E293B; }
+.modal-header .modal-close svg path { stroke: #555D64; }
 .modal-close { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; padding: 0; }
 .modal-close svg { display: block; width: 14px; height: 14px; }
 .modal-body { display: flex; flex-direction: column; gap: 20px; padding: 24px; }
@@ -331,13 +351,13 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .btn-save svg { display: block; width: 12px; height: 12px; }
 
 /* ---- Shared page chrome for the non-calendar pages ---- */
-.topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.topbar { background: #fff; padding: 0 var(--page-inset) 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-shrink: 0; }
 .topbar-left { display: flex; align-items: center; gap: 12px; }
 .page-title { font-size: 26px; color: var(--text-main); letter-spacing: 0.52px; }
 .tb-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text-secondary); }
 .tb-btn:hover { background: var(--light-bg); }
 .tb-btn.active { background: var(--tertiary); color: #fff; border-color: var(--tertiary); }
-.page-body { flex: 1; overflow: auto; padding: 24px var(--page-inset); background: #fff; }
+.page-body { flex: 1; overflow: auto; padding: 0 var(--page-inset) var(--page-inset); background: #fff; }
 .card { background: #fff; border-radius: 8px; border: 1px solid var(--border); padding: 14px; margin-bottom: 12px; }
 .card h4 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
 .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
@@ -355,6 +375,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tbl tbody tr:nth-child(even) td { background: var(--table-cell-bg); }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl .num { text-align: right; font-weight: 600; }
+/* Figma leaves the price regular weight once the service is inactive. */
+.tbl .num.plain { font-weight: 400; }
 .tbl .mid { text-align: center; }
 .tbl .act { text-align: right; }
 .tbl .act a { color: var(--link); font-weight: 600; cursor: pointer; }
@@ -365,10 +387,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .badge.inactive { background: #ECECEC; color: var(--text-secondary); }
 
 /* ---- Services page (97:4556) ---- */
-.svc-body { flex: 1; overflow: auto; background: #fff; padding: 24px var(--page-inset); display: flex; flex-direction: column; gap: 40px; }
-.svc-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; }
-.svc-title { font-size: 26px; color: #1E293B; letter-spacing: 0.52px; }
-.svc-actions { display: flex; align-items: center; gap: 16px; }
+.svc-body { flex: 1; overflow: auto; background: #fff; padding: 0 var(--page-inset) var(--page-inset); display: flex; flex-direction: column; }
 .btn-ghost { background: #fff; border: 1px solid var(--tertiary); border-radius: 4px; padding: 6px 16px; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--tertiary); cursor: pointer; }
 .btn-ghost svg, .add-btn svg { display: block; width: 16px; height: 16px; }
 .tag { display: inline-block; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 600; color: #fff; }
@@ -519,7 +538,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   <div class="workspace">
   <div class="crumbbar" id="crumbbar" hidden>
     <button class="crumb-back" id="crumb-back" type="button">
-      <img src="/assets/arrow_forward.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
+      <img src="/assets/chevron-left.svg" width="16" height="16" alt="" aria-hidden="true" /> Back
     </button>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
   </div>
@@ -551,10 +570,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
             <button class="view-tab" data-view="week" onclick="setView('week')">Week</button>
             <button class="view-tab active" data-view="month" onclick="setView('month')">Month</button>
           </div>
-          <button class="add-btn" onclick="openModal()">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.6667 8.66667H8.66667V12.6667H7.33333V8.66667H3.33333V7.33333H7.33333V3.33333H8.66667V7.33333H12.6667V8.66667Z" fill="white"/></svg>
-            Add
-          </button>
+          <button class="btn-pill primary" onclick="openModal()"><img src="/assets/add-inverted.svg" width="16" height="16" alt="" aria-hidden="true" /> Add</button>
         </div>
       </div>
 
@@ -668,7 +684,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           <button class="tb-btn">Dogs</button>
           <button class="tb-btn">Cats</button>
         </div>
-        <button class="add-btn"><i class="ti ti-plus"></i> Add Pet</button>
+        <button class="btn-pill primary"><img src="/assets/add-inverted.svg" width="16" height="16" alt="" aria-hidden="true" /> Add pet</button>
       </div>
       <div class="page-body">
         <div class="tbl-wrap"><table class="tbl">
@@ -694,7 +710,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           <button class="tb-btn">Unpaid</button>
           <button class="tb-btn">Paid</button>
         </div>
-        <button class="add-btn"><i class="ti ti-plus"></i> New Invoice</button>
+        <button class="btn-pill primary"><img src="/assets/add-inverted.svg" width="16" height="16" alt="" aria-hidden="true" /> New invoice</button>
       </div>
       <div class="page-body">
         <div class="stat-row">
@@ -719,14 +735,14 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
     <!-- ===== SERVICES / MANAGE SERVICES (97:4402) ===== -->
     <div class="page" id="page-services">
-      <div class="svc-body">
-        <div class="svc-header">
-          <div class="svc-title">Services</div>
-          <div class="svc-actions">
-            <button class="btn-ghost" onclick="openCategoryModal()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.6667 8.66667H8.66667V12.6667H7.33333V8.66667H3.33333V7.33333H7.33333V3.33333H8.66667V7.33333H12.6667V8.66667Z" fill="currentColor"/></svg> Add Category</button>
-            <button class="add-btn" onclick="openServiceModal()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.6667 8.66667H8.66667V12.6667H7.33333V8.66667H3.33333V7.33333H7.33333V3.33333H8.66667V7.33333H12.6667V8.66667Z" fill="currentColor"/></svg> Add Service</button>
-          </div>
+      <div class="pghead">
+        <div class="pghead-left"><div class="pghead-title">Manage services</div></div>
+        <div class="pghead-right">
+          <button class="btn-pill" onclick="openCategoryModal()"><img src="/assets/add-purple.svg" width="16" height="16" alt="" aria-hidden="true" /> Add category</button>
+          <button class="btn-pill primary" onclick="openServiceModal()"><img src="/assets/add-inverted.svg" width="16" height="16" alt="" aria-hidden="true" /> Add service</button>
         </div>
+      </div>
+      <div class="svc-body">
         <div class="tbl-wrap"><table class="tbl">
           <thead>
             <tr>
@@ -737,10 +753,10 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           <tbody>
             <tr><td>Dog Walking</td><td>Walk</td><td>30 min</td><td class="num">$25.00</td><td class="mid"><span class="badge active">Active</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
             <tr><td>Overnight Boarding</td><td>Boarding</td><td>24 hrs</td><td class="num">$65.00</td><td class="mid"><span class="badge active">Active</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
-            <tr><td>Full Grooming</td><td>Grooming</td><td>&mdash;</td><td class="num">$100.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
-            <tr><td>House Sitting</td><td>House Sitting</td><td>30 min</td><td class="num">$25.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
+            <tr><td>Full Grooming</td><td>Grooming</td><td>-</td><td class="num plain">$100.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
+            <tr><td>House Sitting</td><td>House Sitting</td><td>30 min</td><td class="num plain">$25.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
             <tr><td>Drop-In Visit</td><td>Drop-in</td><td>30 min</td><td class="num">$25.00</td><td class="mid"><span class="badge active">Active</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
-            <tr><td>In-Person Training Sessions</td><td>Training</td><td>60 min</td><td class="num">$120.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
+            <tr><td>In-Person Training Sessions</td><td>Training</td><td>60 min</td><td class="num plain">$120.00</td><td class="mid"><span class="badge inactive">Inactive</span></td><td class="act"><a onclick="openServiceModal()">Edit</a></td></tr>
           </tbody>
         </table></div>
       </div>
@@ -754,7 +770,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
           <button class="tb-btn active">All</button>
           <button class="tb-btn">On Duty</button>
         </div>
-        <button class="add-btn"><i class="ti ti-plus"></i> Add Staff</button>
+        <button class="btn-pill primary"><img src="/assets/add-inverted.svg" width="16" height="16" alt="" aria-hidden="true" /> Add staff</button>
       </div>
       <div class="page-body">
         <div class="tbl-wrap"><table class="tbl">
@@ -1514,6 +1530,9 @@ const ROUTES = {
   services:  'services'
 };
 const PAGE_BY_SLUG = { '': 'home' };
+// "Services & Holidays" became "Manage Services"; anything that linked to
+// the old label's slug still lands on the same page.
+const SLUG_ALIAS = { 'manage-services': 'services', 'services-holidays': 'services' };
 Object.keys(ROUTES).forEach(function (page) { PAGE_BY_SLUG[ROUTES[page]] = page; });
 
 // Served from a folder rather than a host root (opening index.html locally),
@@ -1568,7 +1587,8 @@ function applyRoute() {
   if (parts[0] === 'index.html') parts.shift();
 
   // An unknown slug is not an error here - it lands on Home.
-  const page = PAGE_BY_SLUG[parts[0] || ''] || 'home';
+  const slug = SLUG_ALIAS[parts[0]] ? ROUTES[SLUG_ALIAS[parts[0]]] : (parts[0] || '');
+  const page = PAGE_BY_SLUG[slug] || 'home';
 
   if (page === 'calendar') {
     if (parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
@@ -1707,7 +1727,7 @@ const NAV = [
       { label: 'Documents' }, { label: 'Happiness' },
       { label: 'Pay Center' }, { label: 'My Pay' } ] },
   { id: 'services', label: 'Services', icon: 'services', items: [
-      { label: 'Services & Holidays', page: 'services' }, { label: 'Package' } ] },
+      { label: 'Manage Services', page: 'services' }, { label: 'Package' } ] },
   { id: 'reports', label: 'Reports', icon: 'reports', items: [
       { label: 'Financial' }, { label: 'Schedule' },
       { label: 'Staff & Clients' }, { label: 'Time' } ] },
@@ -2231,10 +2251,10 @@ window.addEventListener('resize', function () {
 const PAGE_INFO = {
   home:      { title: 'Home', section: null },
   calendar:  { title: 'Calendar',      section: { label: 'Schedule', page: 'calendar' } },
-  petlist:   { title: 'Pet List',      section: { label: 'Clients',  page: 'petlist' } },
+  petlist:   { title: 'Pet list',      section: { label: 'Clients',  page: 'petlist' } },
   invoicing: { title: 'Invoices',      section: { label: 'Invoice',  page: 'invoicing' } },
-  staff:     { title: 'Staff List',    section: { label: 'Staff',    page: 'staff' } },
-  services:  { title: 'Manage Services', section: { label: 'Services', page: 'services' } }
+  staff:     { title: 'Staff list',    section: { label: 'Staff',    page: 'staff' } },
+  services:  { title: 'Manage services', section: { label: 'Services', page: 'services' } }
 };
 const VIEW_TITLES = { month: 'Month', week: 'Week', day: 'Day' };
 
@@ -2273,7 +2293,7 @@ function renderCrumbs() {
   const host = document.getElementById('crumbs');
   host.innerHTML = trail.map(function (c, i) {
     const last = i === trail.length - 1;
-    const sep = i ? '<span class="sep">/</span>' : '';
+    const sep = i ? '<span class="sep">|</span>' : '';
     return sep + (last
       ? '<span class="current" aria-current="page">' + esc(c.label) + '</span>'
       : '<button type="button" data-crumb="' + i + '">' + esc(c.label) + '</button>');
