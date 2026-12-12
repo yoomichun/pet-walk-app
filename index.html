@@ -371,7 +371,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tbl-wrap { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .tbl { width: 100%; border-collapse: collapse; }
 .tbl th { text-align: left; font-size: 14px; font-weight: 600; color: var(--text-secondary); padding: 14px 24px; background: var(--table-cell-bg); border-bottom: 1px solid var(--border); }
-.tbl td { font-size: 14px; color: var(--text-main); height: 48px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+/* 48px rows: the vertical padding is the row height here, so it cannot
+   also sit on the cell box or every row grows to 55. */
+.tbl td { font-size: 14px; line-height: 16px; color: var(--text-main); height: 48px; padding: 0 24px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .tbl tbody tr:nth-child(even) td { background: var(--table-cell-bg); }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl .num { text-align: right; font-weight: 600; }
