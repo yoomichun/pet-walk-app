@@ -674,17 +674,16 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .nc-st { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
 .nc-st.last { flex: 0 0 auto; }
 .nc-st-b { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; background: none; border: none; font-family: inherit; cursor: pointer; }
-.nc-st-n { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; background: #fff; border: 1px solid var(--nav-soon); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; color: var(--nav-soon); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, box-shadow var(--dur-state) ease, color var(--dur-state) ease; }
-.nc-st.part .nc-st-n { border-color: var(--brand-book); box-shadow: inset 0 0 0 1px var(--brand-book); color: var(--action-primary); }
-.nc-st.now .nc-st-n { background: var(--action-primary); border-color: var(--action-primary); color: var(--inverted); }
-/* Done is the exported check_circle painted amber, standing in for the
-   number rather than sitting beside it. */
-.nc-st.done .nc-st-n { background: none; border-color: transparent; color: transparent; }
-.nc-st.done .nc-st-n::before { content: ''; position: absolute; inset: 0; background-color: var(--brand-book);
-  -webkit-mask: url('/assets/ico-check-grey.svg') center / contain no-repeat; mask: url('/assets/ico-check-grey.svg') center / contain no-repeat; }
-/* Only after Add client: the steps still missing something required. */
-.nc-st-miss { position: absolute; top: -3px; right: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--badge-red); }
-.nc-st-miss[hidden] { display: none; }
+/* Badge, four states (YC Design System 288:696). Incomplete is the bare
+   outline; In Progress covers both the step being worked on and one part
+   way through; Complete and Error carry the design's own 16px glyphs. */
+.nc-st-n { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; background: #fff; border: 1px solid var(--action-primary); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; color: var(--action-primary); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
+.nc-st-n .g { display: none; }
+.nc-st.prog .nc-st-n { background: var(--action-primary); border-color: var(--action-primary); color: #fff; }
+.nc-st.done .nc-st-n { background: var(--tertiary); border-color: var(--tertiary); }
+.nc-st.err .nc-st-n { background: var(--badge-red); border-color: var(--badge-red); }
+.nc-st.done .nc-st-n .n, .nc-st.err .nc-st-n .n { display: none; }
+.nc-st.done .nc-st-n .ck, .nc-st.err .nc-st-n .er { display: block; }
 .nc-st-l { font-size: 14px; line-height: 18px; color: var(--action-primary); white-space: nowrap; }
 .nc-st-b:hover .nc-st-l { text-decoration: underline; }
 .nc-st-b:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 3px; border-radius: var(--radius-8); }
@@ -3110,6 +3109,15 @@ function ncStepValues(i) {
   return vals;
 }
 
+// Error outranks everything, then the step being worked on. A step part
+// way through wears the same In Progress badge as the one in hand.
+function ncStepBadge(i, state) {
+  if (ncMissing[i] && !ncStepFilled(i)) return 'err';
+  if (i === ncStep) return 'prog';
+  if (state === 'done') return 'done';
+  return state === 'part' ? 'prog' : 'todo';
+}
+
 // none, part or done, worked out fresh each time so clearing a field on a
 // finished step takes its check away again.
 function ncStepState(i) {
@@ -3124,8 +3132,9 @@ function ncBuildStepper() {
     const last = i === NC_STEPS.length - 1;
     return '<div class="nc-st' + (last ? ' last' : '') + '">' +
       '<button class="nc-st-b" type="button" data-go="' + i + '">' +
-        '<span class="nc-st-n" aria-hidden="true">' + (i + 1) +
-          '<span class="nc-st-miss" hidden></span></span>' +
+        '<span class="nc-st-n" aria-hidden="true"><span class="n">' + (i + 1) + '</span>' +
+          '<img class="g ck" src="/assets/ico-check-white.svg" width="16" height="16" alt="" />' +
+          '<img class="g er" src="/assets/ico-error-white.svg" width="16" height="16" alt="" /></span>' +
         '<span class="nc-st-l">' + esc(s.label) + '</span>' +
       '</button>' +
       (last ? '' : '<span class="nc-st-line"></span>') +
@@ -3143,17 +3152,13 @@ function ncPaintStepper() {
   [].slice.call(ncEl('steps').children).forEach(function (el, i) {
     const now = i === ncStep;
     const state = ncStepState(i);
-    const miss = ncMissing[i] && !ncStepFilled(i);
-    el.classList.toggle('now', now);
-    el.classList.toggle('done', !now && state === 'done');
-    el.classList.toggle('part', !now && state === 'part');
-    el.querySelector('.nc-st-miss').hidden = !miss;
+    const badge = ncStepBadge(i, state);
+    ['prog', 'done', 'err'].forEach(function (c) { el.classList.toggle(c, badge === c); });
     el.querySelector('.nc-st-b').setAttribute('aria-label',
-      'Step ' + (i + 1) + ', ' + NC_STEPS[i].label +
-      (now ? ', current step'
-           : state === 'done' ? ', complete'
-           : state === 'part' ? ', in progress' : ', not started') +
-      (miss ? ', missing required fields' : ''));
+      'Step ' + (i + 1) + ', ' + NC_STEPS[i].label + (now ? ', current step' : '') +
+      (badge === 'err' ? ', missing required fields'
+         : badge === 'done' ? ', complete'
+         : state === 'none' ? ', not started' : ', in progress'));
     el.querySelector('.nc-st-b').setAttribute('aria-current', now ? 'step' : 'false');
   });
 }
