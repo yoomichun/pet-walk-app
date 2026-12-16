@@ -2202,6 +2202,7 @@ function applyRoute() {
   if (page === 'newclient') {
     const i = NC_STEPS.map(function (st) { return st.slug; }).indexOf(parts[2]);
     ncStep = i < 0 ? 0 : i;
+    ncFromUrl = true;
   }
 
   if (page === 'calendar') {
@@ -2991,6 +2992,7 @@ const ncState = {
   emailVerified: false, phoneVerified: false
 };
 let ncStep = 0;
+let ncFromUrl = false;  // true when applyRoute read the step out of the path
 let ncSeen = [false, false, false, false, false];    // which steps have been opened
 let ncMissing = [false, false, false, false, false]; // red dots, raised by Add client
 let ncReady = false;
@@ -3513,6 +3515,17 @@ function ncValidate() {
   return !first;
 }
 
+function ncReset() {
+  document.getElementById('nc-form').reset();
+  ncState.segs = {}; ncState.switches = {}; ncState.breeds = []; ncState.photo = '';
+  ncState.meds = []; ncState.vaccines = []; ncState.vaxFiles = [];
+  ncState.emailVerified = false; ncState.phoneVerified = false;
+  ncMissing = NC_STEPS.map(function () { return false; });
+  ncStep = 0;
+  ncApply(null);          // also puts the seen flags and both first rows back
+  ncClearErrors();
+}
+
 function ncSubmit() {
   if (!ncValidate()) return;
   const record = ncCollect();
@@ -3525,7 +3538,7 @@ function ncSubmit() {
   ncClearDraft();
   ncDirty = false;
   ncToast((record.fields.petName || 'Client') + ' added');
-  setTimeout(function () { showPage('petlist'); }, 700);
+  setTimeout(function () { ncReset(); showPage('petlist'); }, 700);
 }
 
 // ---- wiring ----
@@ -3684,6 +3697,10 @@ function ncInit() {
 function ncShow() {
   ncInit();
   ncClearErrors();
+  // Opened from the sidebar or a breadcrumb rather than a URL: start at
+  // the first step, whatever step the last visit ended on.
+  if (!ncFromUrl) ncStep = 0;
+  ncFromUrl = false;
   ncGoStep(ncStep, true);
 }
 
