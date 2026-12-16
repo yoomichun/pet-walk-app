@@ -754,8 +754,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 /* Form actions (480:14910) - outside the scroller, so steps 2 and 3
    never scroll their buttons away. */
 .nc-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding: 16px var(--page-inset); background: #fff; border-top: 1px solid var(--fld-border); }
-.nc-req { margin-right: auto; font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
-.nc-req[hidden], .nc-bar .lbtn[hidden] { display: none; }
+.nc-bar .lbtn[hidden] { display: none; }
 
 .nc-toast { position: fixed; z-index: 120; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 20px; background: var(--brand-bark); border-radius: var(--radius-full); font-size: 14px; line-height: 24px; color: var(--inverted); box-shadow: var(--shadow-elevation-1); opacity: 0; visibility: hidden; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
 .nc-toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s; }
@@ -1373,7 +1372,6 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       <!-- Form actions (480:14910). A sibling of the scroller, so it holds
            the bottom of the content area and never covers the sidebar. -->
       <div class="nc-bar">
-        <span class="nc-req" id="nc-req">* Required fields</span>
         <button class="lbtn txt" type="button" id="nc-prev">
           <img src="/assets/ico-arrow-back.svg" width="16" height="16" alt="" aria-hidden="true" /> Previous
         </button>
@@ -3115,11 +3113,9 @@ function ncPaintStepper() {
   });
 }
 
-// "* Required fields" belongs to the two steps that have any; Add client
-// stands in for Next on the last one.
+// Add client stands in for Next on the last step.
 function ncPaintBar() {
   const last = ncStep === NC_STEPS.length - 1;
-  ncEl('req').hidden = ncStep > 1;
   ncEl('prev').hidden = ncStep === 0;
   ncEl('next').hidden = last;
   ncEl('submit').hidden = !last;
