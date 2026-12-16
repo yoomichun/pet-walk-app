@@ -674,7 +674,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .nc-st { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
 .nc-st.last { flex: 0 0 auto; }
 .nc-st-b { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; background: none; border: none; font-family: inherit; cursor: pointer; }
-.nc-st-n { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; background: #fff; border: 1px solid var(--action-primary); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; color: var(--action-primary); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
+.nc-st-n { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; background: #fff; border: 1px solid var(--nav-soon); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; color: var(--nav-soon); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, box-shadow var(--dur-state) ease, color var(--dur-state) ease; }
+.nc-st.part .nc-st-n { border-color: var(--brand-book); box-shadow: inset 0 0 0 1px var(--brand-book); color: var(--action-primary); }
 .nc-st.now .nc-st-n { background: var(--action-primary); border-color: var(--action-primary); color: var(--inverted); }
 /* Done is the exported check_circle painted amber, standing in for the
    number rather than sitting beside it. */
@@ -2991,7 +2992,6 @@ const ncState = {
 };
 let ncStep = 0;
 let ncFromUrl = false;  // true when applyRoute read the step out of the path
-let ncSeen = [false, false, false, false, false];    // which steps have been opened
 let ncMissing = [false, false, false, false, false]; // red dots, raised by Add client
 let ncReady = false;
 let ncDirty = false;
@@ -3076,6 +3076,49 @@ function ncStepFilled(i) {
   return NC_REQUIRED.every(function (r) { return r.step !== i || ncFilled(r); });
 }
 
+// A field inside a group the walker cannot see right now, such as "Can be
+// left alone for" while the switch is off, is not theirs to answer.
+function ncFieldOff(el, sec) {
+  for (let n = el; n && n !== sec; n = n.parentElement) if (n.hidden) return true;
+  return false;
+}
+
+// Every visible answer a walker could give on one step. Switches and the
+// bite checkboxes are left out because they always hold an answer, so they
+// would complete a step on their own; Address 2 because plenty of
+// addresses have none; and the repeated rows past the first because
+// pressing "Add vaccine" would otherwise un-complete the step.
+function ncStepValues(i) {
+  const sec = document.querySelectorAll('#page-newclient .nc-step')[i];
+  const vals = [];
+  if (!sec) return vals;
+  sec.querySelectorAll('[name]').forEach(function (el) {
+    if (el.id === 'nc-addr2' || ncFieldOff(el, sec)) return;
+    vals.push(el.value.trim() !== '');
+  });
+  sec.querySelectorAll('.selecter[data-seg]').forEach(function (sl) {
+    if (!ncFieldOff(sl, sec)) vals.push(!!ncState.segs[sl.dataset.seg]);
+  });
+  if (sec.dataset.step === 'pet') {
+    vals.push(!!ncState.photo, ncState.breeds.length > 0);
+  }
+  if (sec.dataset.step === 'health') {
+    const m = ncState.meds[0] || {}, v = ncState.vaccines[0] || {};
+    ['name', 'dose', 'freq'].forEach(function (k) { vals.push((m[k] || '').trim() !== ''); });
+    ['name', 'exp'].forEach(function (k) { vals.push((v[k] || '').trim() !== ''); });
+  }
+  return vals;
+}
+
+// none, part or done, worked out fresh each time so clearing a field on a
+// finished step takes its check away again.
+function ncStepState(i) {
+  const vals = ncStepValues(i);
+  const n = vals.filter(Boolean).length;
+  if (!n) return 'none';
+  return n === vals.length ? 'done' : 'part';
+}
+
 function ncBuildStepper() {
   ncEl('steps').innerHTML = NC_STEPS.map(function (s, i) {
     const last = i === NC_STEPS.length - 1;
@@ -3099,15 +3142,17 @@ function ncBuildStepper() {
 function ncPaintStepper() {
   [].slice.call(ncEl('steps').children).forEach(function (el, i) {
     const now = i === ncStep;
-    const filled = ncStepFilled(i);
-    const done = !now && ncSeen[i] && filled;
-    const miss = ncMissing[i] && !filled;
+    const state = ncStepState(i);
+    const miss = ncMissing[i] && !ncStepFilled(i);
     el.classList.toggle('now', now);
-    el.classList.toggle('done', done);
+    el.classList.toggle('done', !now && state === 'done');
+    el.classList.toggle('part', !now && state === 'part');
     el.querySelector('.nc-st-miss').hidden = !miss;
     el.querySelector('.nc-st-b').setAttribute('aria-label',
       'Step ' + (i + 1) + ', ' + NC_STEPS[i].label +
-      (now ? ', current step' : done ? ', completed' : '') +
+      (now ? ', current step'
+           : state === 'done' ? ', complete'
+           : state === 'part' ? ', in progress' : ', not started') +
       (miss ? ', missing required fields' : ''));
     el.querySelector('.nc-st-b').setAttribute('aria-current', now ? 'step' : 'false');
   });
@@ -3124,7 +3169,6 @@ function ncPaintBar() {
 function ncGoStep(i, quiet) {
   i = Math.max(0, Math.min(NC_STEPS.length - 1, i));
   ncStep = i;
-  ncSeen[i] = true;
   document.querySelectorAll('#page-newclient .nc-step').forEach(function (s, n) {
     s.classList.toggle('on', n === i);
   });
@@ -3132,10 +3176,6 @@ function ncGoStep(i, quiet) {
   ncPaintBar();
   const sc = ncEl('scroll');
   if (sc) sc.scrollTop = 0;
-  // Which steps have been seen is part of the draft, but opening one is
-  // not an edit, so this saves without marking the form dirty.
-  clearTimeout(ncSaveTimer);
-  ncSaveTimer = setTimeout(ncSaveDraft, 400);
   // Replacing rather than pushing keeps the whole form as one history
   // entry, so the top-left Back leaves it instead of stepping backwards.
   // The first paint is quiet: showPage is already about to push the URL.
@@ -3382,8 +3422,7 @@ function ncCollect() {
                 meds: ncState.meds, vaccines: ncState.vaccines,
                 vaxFiles: ncState.vaxFiles,
                 emailVerified: ncState.emailVerified,
-                phoneVerified: ncState.phoneVerified,
-                seen: ncSeen.slice(), step: ncStep };
+                phoneVerified: ncState.phoneVerified };
   Object.assign(out.segs, ncState.segs);
   Object.assign(out.switches, ncState.switches);
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
@@ -3406,7 +3445,6 @@ function ncApply(d) {
   ncState.vaxFiles = d.vaxFiles || [];
   ncState.emailVerified = !!d.emailVerified;
   ncState.phoneVerified = !!d.phoneVerified;
-  ncSeen = NC_STEPS.map(function (s, i) { return !!(d.seen && d.seen[i]); });
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
     if (d.fields && typeof d.fields[el.name] === 'string') el.value = d.fields[el.name];
   });
@@ -3423,6 +3461,8 @@ function ncApply(d) {
   ncSyncAge();
   ncVerifyRow('email');
   ncVerifyRow('phone');
+  // A restored draft has to show up in the stepper straight away.
+  if (ncEl('steps') && ncEl('steps').children.length) ncPaintStepper();
 }
 
 function ncSaveDraft() {
