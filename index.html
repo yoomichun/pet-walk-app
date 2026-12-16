@@ -68,7 +68,6 @@
   --primary-hover: #514D73;    /* primary/hover - text buttons */
   --ok: #1FAD78;               /* feedback/success */
   --warn: #F7CE45;             /* feedback/warning */
-  --nc-follow: 96px;           /* where the section dot parks while scrolling */
 
   /* ---- Elevation ----
      One place for every shadow in the app. --shadow-elevation-1 is the
@@ -602,6 +601,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
    its own 16px, so the native menu and keyboard support come for free. */
 .fld-sel { width: 300px; height: 40px; padding: 0 34px 0 12px; background: #fff url('/assets/ico-arrow-drop-down.svg') no-repeat right 12px center; background-size: 16px 16px; border: 1px solid var(--fld-border); border-radius: var(--radius-8); -webkit-appearance: none; appearance: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); cursor: pointer; transition: border-color var(--dur-state) ease; }
 .fld.grow .fld-sel, .fld.full .fld-sel { width: 100%; }
+.fld.w172 .fld-sel { width: 172px; }
 .fld-sel:focus { outline: none; border-color: var(--action-primary); }
 .fld-sel.empty { color: var(--nav-link-active); }
 .fld-sel.bad { border-color: var(--badge-red); }
@@ -648,7 +648,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tbtn img { display: block; }
 .tbtn:hover:not([disabled]) { text-decoration: underline; }
 .tbtn[disabled] { color: var(--nav-soon); cursor: default; }
-.lbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: var(--radius-full); font-family: inherit; font-size: 16px; line-height: 24px; cursor: pointer; transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
+.lbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: var(--radius-full); font-family: inherit; font-size: 16px; line-height: 24px; cursor: pointer; transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
 .lbtn.sec { background: #fff; border: 1px solid var(--nav-sub-current); color: var(--action-primary); }
 .lbtn.sec:hover { background: #F7F4FA; }
 .lbtn.pri { background: var(--action-primary); border: 1px solid var(--action-primary); color: var(--inverted); }
@@ -656,51 +656,84 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .lbtn.txt { height: auto; padding: 4px 0; background: none; border: none; font-weight: 600; color: var(--primary-hover); }
 .lbtn.txt:hover { text-decoration: underline; }
 
-/* ===== Add New Client (398:27689) ==================================
-   A 180px title column, a hairline separator carrying the follower dot,
-   then 48px to the fields. The whole page scrolls inside the card so the
-   form actions can stick to its bottom edge. */
-.nc-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--page-inset); background: #fff; }
-.nc-intro { display: flex; flex-direction: column; gap: 4px; padding-bottom: 24px; }
-.nc-intro h2 { font-family: var(--font-brand); font-size: 26px; font-weight: 400; line-height: normal; color: var(--brand-bark); }
-.nc-intro p { font-size: 16px; line-height: 28px; color: var(--nav-link-active); }
+/* ===== Add New Client, five steps ==================================
+   Step 1 Owner 398:27689, 2 Pet 480:14845, 3 Health 480:15494,
+   4 Care 482:16202, 5 Emergency 483:16755. A vertical stepper beside the
+   form, both inside a scroller, with the actions a sibling of that
+   scroller so they hold the bottom of the content area. */
+.nc-pghead { flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 0 var(--page-inset) 16px; }
+.nc-pghead h2 { font-family: var(--font-brand); font-size: 26px; font-weight: 400; line-height: normal; color: var(--action-primary); }
+.nc-pghead p { font-size: 14px; line-height: 18px; color: var(--action-primary); }
 
-.nc-sec { display: flex; align-items: stretch; gap: 48px; }
-.nc-aside { display: flex; gap: 16px; flex-shrink: 0; align-self: stretch; }
-.nc-aside-txt { display: flex; flex-direction: column; gap: 4px; width: 180px; padding: 40px 0; }
-.nc-sec.first .nc-aside-txt { padding-top: 0; }
-.nc-aside-txt h3 { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: normal; color: var(--brand-bark); }
-.nc-aside-txt p { font-size: 14px; line-height: 18px; color: var(--nav-link-active); }
-/* The 1px rule is drawn as a background, so the dot inside it can sit in
-   flow and be made sticky without stretching the line. */
-.nc-sep { position: relative; flex-shrink: 0; width: 1px; background: var(--fld-border); }
-.nc-dot { display: block; position: sticky; top: var(--nc-follow); margin-left: -5.5px; opacity: 0; transition: opacity var(--dur-state) ease; }
-.nc-dot.on { opacity: 1; }
+.nc-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px var(--page-inset) 40px; background: #fff; }
+.nc-wrap { display: flex; align-items: flex-start; gap: 48px; padding-left: 48px; }
 
-.nc-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.nc-head { display: flex; align-items: center; gap: 8px; width: 100%; padding-top: 40px; }
-.nc-head.tight { padding-top: 16px; }
-.nc-sec.first .nc-head.lead { padding-top: 0; }
+/* Stepper (480:14581). 534px of badges and hairlines; every step is a
+   link, in any order, because nothing here is locked. */
+.nc-steps { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 74px; height: 534px; padding-right: 48px; }
+.nc-st { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.nc-st.last { flex: 0 0 auto; }
+.nc-st-b { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; background: none; border: none; font-family: inherit; cursor: pointer; }
+.nc-st-n { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; background: #fff; border: 1px solid var(--action-primary); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; color: var(--action-primary); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
+.nc-st.now .nc-st-n { background: var(--action-primary); border-color: var(--action-primary); color: var(--inverted); }
+/* Done is the exported check_circle painted amber, standing in for the
+   number rather than sitting beside it. */
+.nc-st.done .nc-st-n { background: none; border-color: transparent; color: transparent; }
+.nc-st.done .nc-st-n::before { content: ''; position: absolute; inset: 0; background-color: var(--brand-book);
+  -webkit-mask: url('/assets/ico-check-grey.svg') center / contain no-repeat; mask: url('/assets/ico-check-grey.svg') center / contain no-repeat; }
+/* Only after Add client: the steps still missing something required. */
+.nc-st-miss { position: absolute; top: -3px; right: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--badge-red); }
+.nc-st-miss[hidden] { display: none; }
+.nc-st-l { font-size: 14px; line-height: 18px; color: var(--action-primary); white-space: nowrap; }
+.nc-st-b:hover .nc-st-l { text-decoration: underline; }
+.nc-st-b:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 3px; border-radius: var(--radius-8); }
+.nc-st-line { flex: 1 1 0; width: 1px; min-height: 16px; background: var(--fld-border); }
+
+/* The form column, and the one step of it that is on screen. */
+.nc-form { flex: 1 1 0; min-width: 0; }
+.nc-step { display: none; flex-direction: column; gap: 24px; }
+.nc-step.on { display: flex; animation: nc-step-in var(--dur-page) var(--ease-out) both; }
+@keyframes nc-step-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Page introduction (479:14447) - a 24px icon, the step's name and one
+   line under it. */
+.nc-intro { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+.nc-intro .t { display: flex; align-items: flex-start; gap: 8px; }
+.nc-intro .t img { display: block; flex-shrink: 0; }
+.nc-intro h3 { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: normal; color: var(--nav-link-active); }
+.nc-intro p { font-size: 14px; line-height: 18px; color: var(--nav-link-active); }
+
+.nc-fields { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.nc-fields > .fld, .nc-fields > .nc-group, .nc-fields > .nc-row:not(.tight) { align-self: stretch; }
+
+/* Section titles inside a step (482:15998, 482:16011). */
+.nc-head { display: flex; align-items: center; gap: 8px; width: 100%; padding-top: 16px; }
+.nc-head.lead { padding-top: 0; }
 .nc-head > img { display: block; flex-shrink: 0; }
 .nc-head h3 { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: normal; color: var(--nav-link-active); }
 .nc-head .acts { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
 .nc-row { display: flex; align-items: flex-start; gap: 24px; width: 100%; }
 .nc-row.g16 { gap: 16px; }
 .nc-row.bot { align-items: flex-end; }
-.nc-row.tight { width: auto; align-self: flex-start; }
-.nc-group { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.nc-row.tight { width: auto; }
+.nc-group { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; }
 .nc-group[hidden] { display: none; }
+.nc-group > .fld, .nc-group > .nc-row, .nc-group > div { align-self: stretch; }
 
-/* Photo Section (464:9610) - a 120px ring that becomes the preview. */
-.nc-photo { display: flex; align-items: center; gap: 24px; }
+/* Photo Upload (480:15345) - the label centred over a 120px ring that
+   becomes the preview. */
+.nc-photo { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .photo-tile { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 120px; height: 120px; padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--fld-border); border-radius: var(--radius-full); cursor: pointer; }
 .photo-tile > img { display: block; }
 .photo-tile .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.photo-side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.photo-hint { font-size: 12px; line-height: 16px; color: var(--nav-link-active); }
-.photo-hint.bad { color: var(--badge-red); }
 .photo-btns { display: flex; gap: 16px; }
 .photo-btns[hidden] { display: none; }
+.photo-hint { max-width: 220px; font-size: 12px; line-height: 16px; color: var(--badge-red); text-align: center; }
+.photo-hint[hidden] { display: none; }
 
 /* Breed - a type-ahead that keeps each pick as a chip. */
 .breed { position: relative; width: 300px; }
@@ -718,10 +751,11 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .breed-menu button:hover, .breed-menu button.hi { background: var(--nav-sub-bg); }
 .breed-menu p { padding: 8px 10px; font-size: 14px; line-height: 20px; color: var(--nav-link-active); }
 
-/* Form actions (457:5665) - sticky to the bottom of the card, which is
-   the bottom of the window, and the width of the form. */
-.nc-actions { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 40px; padding: 16px 0; background: #fff; border-top: 1px solid var(--fld-border); }
-.nc-req { font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
+/* Form actions (480:14910) - outside the scroller, so steps 2 and 3
+   never scroll their buttons away. */
+.nc-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding: 16px var(--page-inset); background: #fff; border-top: 1px solid var(--fld-border); }
+.nc-req { margin-right: auto; font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
+.nc-req[hidden], .nc-bar .lbtn[hidden] { display: none; }
 
 .nc-toast { position: fixed; z-index: 120; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 20px; background: var(--brand-bark); border-radius: var(--radius-full); font-size: 14px; line-height: 24px; color: var(--inverted); box-shadow: var(--shadow-elevation-1); opacity: 0; visibility: hidden; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
 .nc-toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s; }
@@ -750,7 +784,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   .page.active { animation: none; }
   .nav-chev { transition: none; }
   .notif-panel { transition: none; }
-  .nc-dot, .nc-toast { transition: none; }
+  .nc-step.on { animation: none; }
+  .nc-toast { transition: none; }
   .nc-scroll { scroll-behavior: auto !important; }
 }
 </style>
@@ -1015,289 +1050,271 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       </div>
     </div>
 
-    <!-- ===== Add New Client (398:27689) ===== -->
+    <!-- ===== Add New Client, five steps =================================
+         Step 1 Owner 398:27689, 2 Pet 480:14845, 3 Health 480:15494,
+         4 Care 482:16202, 5 Emergency 483:16755. One form holds all five;
+         only the current step is in the layout, so nothing a walker has
+         typed is thrown away by moving between them. -->
     <div class="page" id="page-newclient">
+      <div class="nc-pghead">
+        <h2>Add a new client</h2>
+        <p>Create a profile for a pet and record their owner&rsquo;s contact details</p>
+      </div>
+
       <div class="nc-scroll" id="nc-scroll">
+        <form class="nc-wrap" id="nc-form" novalidate>
 
-        <div class="nc-intro">
-          <h2>Add New Client</h2>
-          <p>Create a profile for a pet and record their owner&rsquo;s contact details.</p>
-        </div>
+          <nav class="nc-steps" id="nc-steps" aria-label="Form steps"></nav>
 
-        <form class="nc-form" id="nc-form" novalidate>
+          <div class="nc-form">
 
-          <!-- Owner details (430:29031) -->
-          <section class="nc-sec first" data-sec="owner">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Owner details</h3>
+            <!-- ---- Step 1, Owner (430:29031) ---- -->
+            <section class="nc-step" data-step="owner" aria-label="Owner details">
+              <div class="nc-intro">
+                <div class="t">
+                  <img src="/assets/ico-person.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Owner details</h3>
+                </div>
                 <p>Input pet owner&rsquo;s details. Email and phone number must be verified for account validation</p>
               </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-person.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Owner details</h3>
-              </div>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-ownerName">Owner full name <span class="req">*</span></label>
-                <div class="fld-box"><input id="nc-ownerName" name="ownerName" placeholder="e.g. Sarah Kim" autocomplete="off" /></div>
-              </div>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-email">Email <span class="req">*</span></label>
-                <div class="fld-box"><input id="nc-email" name="email" type="email" placeholder="name@example.com" autocomplete="off" /><span class="vfy-ico" aria-hidden="true" hidden></span></div>
-                <p class="fld-note" id="nc-email-note" hidden></p>
-              </div>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-phone">Phone <span class="req">*</span></label>
-                <div class="fld-box"><input id="nc-phone" name="phone" type="tel" placeholder="(555) 000-0000" autocomplete="off" /><span class="vfy-ico" aria-hidden="true" hidden></span></div>
-                <p class="fld-note" id="nc-phone-note" hidden></p>
-              </div>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-addr1">Address <span class="req">*</span></label>
-                <div class="fld-box"><input id="nc-addr1" name="addr1" placeholder="Address 1" autocomplete="off" /></div>
-              </div>
-              <div class="fld">
-                <div class="fld-box"><input id="nc-addr2" name="addr2" placeholder="Address 2" aria-label="Address 2" autocomplete="off" /></div>
-              </div>
-
-              <div class="nc-row">
-                <div class="fld grow">
-                  <div class="fld-box"><input id="nc-city" name="city" placeholder="City" aria-label="City, required" autocomplete="off" /></div>
+              <div class="nc-fields">
+                <div class="fld">
+                  <label class="fld-t" for="nc-ownerName">Owner full name <span class="req">*</span></label>
+                  <div class="fld-box"><input id="nc-ownerName" name="ownerName" placeholder="e.g. Sarah Kim" autocomplete="off" /></div>
                 </div>
-                <div class="fld grow">
-                  <select class="fld-sel empty" id="nc-state" name="state" aria-label="State, required"></select>
+                <div class="fld">
+                  <label class="fld-t" for="nc-email">Email <span class="req">*</span></label>
+                  <div class="fld-box"><input id="nc-email" name="email" type="email" placeholder="name@example.com" autocomplete="off" />
+                    <span class="vfy-ico" hidden></span></div>
+                  <p class="fld-note" id="nc-email-note" hidden></p>
                 </div>
-                <div class="fld grow">
-                  <div class="fld-box"><input id="nc-zip" name="zip" placeholder="Zip" aria-label="Zip, required" autocomplete="off" /></div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-phone">Phone <span class="req">*</span></label>
+                  <div class="fld-box"><input id="nc-phone" name="phone" type="tel" placeholder="(555) 000-0000" autocomplete="off" />
+                    <span class="vfy-ico" hidden></span></div>
+                  <p class="fld-note" id="nc-phone-note" hidden></p>
+                </div>
+                <div class="nc-group">
+                  <div class="fld">
+                    <label class="fld-t" for="nc-addr1">Address <span class="req">*</span></label>
+                    <div class="fld-box"><input id="nc-addr1" name="addr1" placeholder="Address 1" autocomplete="off" /></div>
+                  </div>
+                  <div class="fld">
+                    <div class="fld-box"><input id="nc-addr2" name="addr2" placeholder="Address 2" aria-label="Address 2" autocomplete="off" /></div>
+                  </div>
+                  <div class="nc-row">
+                    <div class="fld grow"><div class="fld-box"><input id="nc-city" name="city" placeholder="City" aria-label="City, required" autocomplete="off" /></div></div>
+                    <div class="fld grow"><select class="fld-sel empty" id="nc-state" name="state" aria-label="State, required"></select></div>
+                  </div>
+                  <div class="fld">
+                    <div class="fld-box"><input id="nc-zip" name="zip" placeholder="Zip" aria-label="Zip, required" inputmode="numeric" autocomplete="off" /></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- Pet Details (427:29021) -->
-          <section class="nc-sec" data-sec="pet">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Pet details</h3>
+            <!-- ---- Step 2, Pet (480:14897) ---- -->
+            <section class="nc-step" data-step="pet" aria-label="Pet details">
+              <div class="nc-intro">
+                <div class="t">
+                  <img src="/assets/ico-pets.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Pet details</h3>
+                </div>
                 <p>Basic details of the pet</p>
               </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-photo-library.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Upload photo</h3>
-              </div>
-              <div class="nc-photo">
-                <button class="photo-tile" type="button" id="nc-photo-tile" aria-label="Upload a pet photo">
-                  <img class="ph" src="/assets/ico-add-24.svg" width="24" height="24" alt="" aria-hidden="true" />
-                </button>
-                <div class="photo-side">
-                  <p class="photo-hint" id="nc-photo-hint">JPG or PNG, up to 5MB</p>
+              <div class="nc-fields">
+                <div class="nc-photo">
+                  <p class="fld-t" id="nc-photo-t">Upload a photo</p>
+                  <button class="photo-tile" id="nc-photo-tile" type="button" aria-labelledby="nc-photo-t">
+                    <img class="ph" src="/assets/ico-add-24.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  </button>
                   <div class="photo-btns" id="nc-photo-btns" hidden>
                     <button class="tbtn" type="button" id="nc-photo-replace">Replace</button>
                     <button class="tbtn" type="button" id="nc-photo-remove">Remove</button>
                   </div>
+                  <p class="photo-hint" id="nc-photo-hint" hidden></p>
+                  <input id="nc-photo-file" type="file" accept="image/jpeg,image/png" hidden />
                 </div>
-                <input type="file" id="nc-photo-file" accept="image/jpeg,image/png" hidden />
-              </div>
 
-              <div class="nc-head">
-                <img src="/assets/ico-pets.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Basic pet details</h3>
-              </div>
+                <div class="selecter" data-seg="petType">
+                  <p class="fld-t" id="nc-petType-t">Pet type <span class="req">*</span></p>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-petType-t"></div>
+                </div>
 
-              <div class="selecter" data-seg="petType">
-                <p class="fld-t" id="nc-petType-t">Pet type <span class="req">*</span></p>
-                <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-petType-t"></div>
-              </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-petName">Pet name <span class="req">*</span></label>
+                  <div class="fld-box"><input id="nc-petName" name="petName" placeholder="e.g. Luna" autocomplete="off" /></div>
+                </div>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-petName">Pet name <span class="req">*</span></label>
-                <div class="fld-box"><input id="nc-petName" name="petName" placeholder="e.g. Luna" autocomplete="off" /></div>
-              </div>
+                <button class="swi" type="button" id="nc-microchipped" aria-pressed="false"><span class="swi-t"></span>Microchipped</button>
 
-              <button class="swi" type="button" id="nc-microchipped" aria-pressed="false"><span class="swi-t"></span>Microchipped</button>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-breed-input">Breed</label>
-                <div class="breed" id="nc-breed">
-                  <div class="breed-box" id="nc-breed-box">
-                    <input id="nc-breed-input" placeholder="Search breeds" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="nc-breed-menu" />
+                <div class="fld">
+                  <label class="fld-t" for="nc-breed-input">Breed</label>
+                  <div class="breed" id="nc-breed">
+                    <div class="breed-box" id="nc-breed-box">
+                      <input id="nc-breed-input" placeholder="Search breeds" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="nc-breed-menu" />
+                    </div>
+                    <div class="breed-menu" id="nc-breed-menu" role="listbox" aria-label="Breeds" hidden></div>
                   </div>
-                  <div class="breed-menu" id="nc-breed-menu" role="listbox" hidden></div>
                 </div>
-              </div>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-color">Color</label>
-                <div class="fld-box"><input id="nc-color" name="color" placeholder="e.g. Black and white" autocomplete="off" /></div>
-              </div>
-
-              <div class="fld">
-                <label class="fld-t" for="nc-size">Size</label>
-                <select class="fld-sel empty" id="nc-size" name="size"></select>
-              </div>
-
-              <div class="nc-row g16 tight">
                 <div class="fld">
-                  <label class="fld-t" for="nc-weight">Weight</label>
-                  <div class="fld-box"><input id="nc-weight" name="weight" type="number" min="0" step="0.1" placeholder="e.g. 25" autocomplete="off" /></div>
+                  <label class="fld-t" for="nc-color">Color</label>
+                  <div class="fld-box"><input id="nc-color" name="color" placeholder="e.g. Black and white" autocomplete="off" /></div>
                 </div>
+
                 <div class="fld">
-                  <label class="fld-t" for="nc-unit">Unit</label>
-                  <select class="fld-sel empty" id="nc-unit" name="unit" style="width: 172px"></select>
+                  <label class="fld-t" for="nc-size">Size</label>
+                  <select class="fld-sel empty" id="nc-size" name="size"></select>
                 </div>
-              </div>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-birthday">Birthday</label>
-                <div class="fld-box"><input id="nc-birthday" name="birthday" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" /><img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
-                <p class="fld-note">Leave blank if the birthday is unknown</p>
-              </div>
+                <div class="nc-row g16 tight">
+                  <div class="fld">
+                    <label class="fld-t" for="nc-weight">Weight</label>
+                    <div class="fld-box"><input id="nc-weight" name="weight" placeholder="e.g. 25" inputmode="decimal" autocomplete="off" /></div>
+                  </div>
+                  <div class="fld w172">
+                    <label class="fld-t" for="nc-unit">Unit</label>
+                    <select class="fld-sel empty" id="nc-unit" name="unit"></select>
+                  </div>
+                </div>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-adopted">Adoption date</label>
-                <div class="fld-box"><input id="nc-adopted" name="adopted" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" /><img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
-              </div>
-
-              <div class="nc-row g16 tight">
                 <div class="fld">
-                  <label class="fld-t" for="nc-ageYears">Age</label>
-                  <div class="fld-box"><input id="nc-ageYears" name="ageYears" inputmode="numeric" placeholder="Years" autocomplete="off" /></div>
+                  <label class="fld-t" for="nc-birthday">Birthday</label>
+                  <div class="fld-box"><input id="nc-birthday" name="birthday" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" />
+                    <img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
+                  <p class="fld-note">Leave blank if the birthday is unknown</p>
                 </div>
+
                 <div class="fld">
-                  <p class="fld-t blank" aria-hidden="true"></p>
-                  <div class="fld-box"><input id="nc-ageMonths" name="ageMonths" inputmode="numeric" placeholder="Months" aria-label="Age in months" autocomplete="off" /></div>
+                  <label class="fld-t" for="nc-adopted">Adoption date</label>
+                  <div class="fld-box"><input id="nc-adopted" name="adopted" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" />
+                    <img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
+                </div>
+
+                <div class="nc-row g16 tight">
+                  <div class="fld">
+                    <label class="fld-t" for="nc-ageYears">Age</label>
+                    <div class="fld-box"><input id="nc-ageYears" name="ageYears" placeholder="Years" inputmode="numeric" autocomplete="off" /></div>
+                  </div>
+                  <div class="fld">
+                    <p class="fld-t blank" aria-hidden="true">&nbsp;</p>
+                    <div class="fld-box"><input id="nc-ageMonths" name="ageMonths" placeholder="Months" aria-label="Age in months" inputmode="numeric" autocomplete="off" /></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- Medical details (443:3541) -->
-          <section class="nc-sec" data-sec="medical">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Medical details</h3>
+            <!-- ---- Step 3, Health (480:15546) ---- -->
+            <section class="nc-step" data-step="health" aria-label="Medical details">
+              <div class="nc-intro">
+                <div class="t">
+                  <img src="/assets/ico-medical-services.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Medical details</h3>
+                </div>
                 <p>Health conditions, medication and vet info.</p>
               </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-medical-services.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Medical conditions</h3>
-              </div>
+              <div class="nc-fields">
+                <button class="swi" type="button" id="nc-neutered" aria-pressed="false"><span class="swi-t"></span>Neutered / Spayed</button>
 
-              <button class="swi" type="button" id="nc-neutered" aria-pressed="false"><span class="swi-t"></span>Neutered / Spayed</button>
+                <div class="fld full">
+                  <label class="fld-t" for="nc-conditions">List any current medical conditions that the pet has</label>
+                  <div class="fld-box area"><textarea id="nc-conditions" name="conditions" placeholder="e.g. Luna has hypothyroidism. It&rsquo;s controlled with one daily pill,"></textarea></div>
+                </div>
 
-              <div class="fld full">
-                <label class="fld-t" for="nc-conditions">List any current medical conditions that the pet has</label>
-                <div class="fld-box area"><textarea id="nc-conditions" name="conditions" placeholder="e.g. Luna has hypothyroidism. It&rsquo;s controlled with one daily pill,"></textarea></div>
-              </div>
-              <div class="fld full">
-                <label class="fld-t" for="nc-health">Any other information about the pet&rsquo;s health</label>
-                <div class="fld-box area"><textarea id="nc-health" name="health" placeholder="e.g. Luna has itchy skin and paws flare up in spring and fall. Wipe paws after walks."></textarea></div>
-              </div>
+                <div class="fld full">
+                  <label class="fld-t" for="nc-health">Any other information about the pet&rsquo;s health</label>
+                  <div class="fld-box area"><textarea id="nc-health" name="health" placeholder="e.g. Luna has itchy skin and paws flare up in spring and fall. Wipe paws after walks."></textarea></div>
+                </div>
 
-              <div class="nc-head tight">
-                <img src="/assets/ico-pill.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Medication</h3>
-              </div>
-              <div class="nc-group" id="nc-meds"></div>
-              <button class="tbtn" type="button" id="nc-add-med"><img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add medication</button>
+                <div class="nc-head tight">
+                  <img src="/assets/ico-pill.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Medication</h3>
+                </div>
+                <div class="nc-group">
+                  <div id="nc-meds"></div>
+                  <button class="tbtn" type="button" id="nc-add-med">
+                    <img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add medication
+                  </button>
+                </div>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-clinic">Pet&rsquo;s Clinic</label>
-                <div class="fld-box"><input id="nc-clinic" name="clinic" placeholder="e.g. Bond Vet" autocomplete="off" /></div>
-              </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-vet">Pet&rsquo;s Veterinarian</label>
-                <div class="fld-box"><input id="nc-vet" name="vet" placeholder="e.g. Dr. Lee" autocomplete="off" /></div>
-              </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-clinic">Pet&rsquo;s Clinic</label>
+                  <div class="fld-box"><input id="nc-clinic" name="clinic" placeholder="e.g. Bond Vet" autocomplete="off" /></div>
+                </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-vet">Pet&rsquo;s Veterinarian</label>
+                  <div class="fld-box"><input id="nc-vet" name="vet" placeholder="e.g. Dr. Lee" autocomplete="off" /></div>
+                </div>
 
-              <div class="nc-head tight">
-                <img src="/assets/ico-vaccines.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Vaccination</h3>
-                <span class="acts">
-                  <button class="tbtn" type="button" id="nc-vax-history" disabled title="No vaccination history yet">History</button>
-                  <button class="btn-pill" type="button" id="nc-vax-upload">Upload documents</button>
-                  <input type="file" id="nc-vax-file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden />
-                </span>
-              </div>
-              <p class="fld-note" id="nc-vax-files" hidden></p>
-              <div class="nc-group" id="nc-vaccines"></div>
-              <button class="tbtn" type="button" id="nc-add-vax"><img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add vaccine</button>
-            </div>
-          </section>
-
-          <!-- Care instructions (450:4034) -->
-          <section class="nc-sec" data-sec="care">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Care instructions</h3>
-                <p>Fill as much information as you know</p>
-              </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-daily-care.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Daily care</h3>
-              </div>
-
-              <div class="selecter" data-seg="potty">
-                <p class="fld-t" id="nc-potty-t">Potty break</p>
-                <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-potty-t"></div>
-              </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-pottyNotes">Potty break notes</label>
-                <div class="fld-box area"><textarea id="nc-pottyNotes" name="pottyNotes" placeholder="e.g. Luna can use pee pads indoors"></textarea></div>
-              </div>
-
-              <button class="swi" type="button" id="nc-alone" aria-pressed="false" aria-controls="nc-alone-for"><span class="swi-t"></span>Can be left alone</button>
-              <div class="nc-group" id="nc-alone-for" hidden>
-                <div class="selecter" data-seg="aloneFor">
-                  <p class="fld-t" id="nc-aloneFor-t">Can be left alone for:</p>
-                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-aloneFor-t"></div>
+                <div class="nc-head tight">
+                  <img src="/assets/ico-vaccines.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Vaccination</h3>
+                  <span class="acts">
+                    <button class="tbtn" type="button" id="nc-vax-history" disabled>History</button>
+                    <button class="btn-pill" type="button" id="nc-vax-upload">Upload documents</button>
+                  </span>
+                </div>
+                <div class="nc-group">
+                  <div id="nc-vaccines"></div>
+                  <button class="tbtn" type="button" id="nc-add-vax">
+                    <img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add vaccine
+                  </button>
+                  <p class="fld-note" id="nc-vax-files" hidden></p>
+                  <input id="nc-vax-file" type="file" multiple hidden />
                 </div>
               </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-aloneNotes">Notes about being left alone</label>
-                <div class="fld-box area"><textarea id="nc-aloneNotes" name="aloneNotes" placeholder="e.g. Luna can be left alone but please put her in her crate"></textarea></div>
-              </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- Personality & behavior (457:5421) -->
-          <section class="nc-sec" data-sec="personality">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Personality &amp; behavior</h3>
+            <!-- ---- Step 4, Pet care (482:16254) ---- -->
+            <section class="nc-step" data-step="care" aria-label="Pet care">
+              <div class="nc-intro">
+                <div class="t">
+                  <img src="/assets/ico-favorite.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Pet care</h3>
+                </div>
                 <p>How the pet acts around people and other dogs.</p>
               </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-favorite.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Personality</h3>
-              </div>
+              <div class="nc-fields">
+                <div class="nc-head lead">
+                  <img src="/assets/ico-daily-care.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Daily care</h3>
+                </div>
 
-              <button class="swi" type="button" id="nc-houseTrained" aria-pressed="false"><span class="swi-t"></span>House trained</button>
+                <button class="swi" type="button" id="nc-houseTrained" aria-pressed="false"><span class="swi-t"></span>House trained</button>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-energy">Energy level</label>
-                <select class="fld-sel empty" id="nc-energy" name="energy"></select>
-              </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-energy">Energy level</label>
+                  <select class="fld-sel empty" id="nc-energy" name="energy"></select>
+                </div>
 
-              <div class="nc-group">
+                <div class="selecter" data-seg="potty">
+                  <p class="fld-t" id="nc-potty-t">Potty break</p>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-potty-t"></div>
+                </div>
+
+                <div class="fld">
+                  <label class="fld-t" for="nc-pottyNotes">Potty break notes</label>
+                  <div class="fld-box area"><textarea id="nc-pottyNotes" name="pottyNotes" placeholder="e.g. Luna needs the yard right after breakfast"></textarea></div>
+                </div>
+
+                <button class="swi" type="button" id="nc-alone" aria-pressed="false"><span class="swi-t"></span>Can be left alone</button>
+
+                <div class="selecter" data-seg="aloneFor" id="nc-alone-for" hidden>
+                  <p class="fld-t" id="nc-aloneFor-t">Can be left alone for</p>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-aloneFor-t"></div>
+                </div>
+
+                <div class="fld">
+                  <label class="fld-t" for="nc-aloneNotes">Notes about being left alone</label>
+                  <div class="fld-box area"><textarea id="nc-aloneNotes" name="aloneNotes" placeholder="e.g. Luna settles on the sofa and sleeps"></textarea></div>
+                </div>
+
+                <div class="nc-head tight">
+                  <img src="/assets/ico-favorite.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Personality</h3>
+                </div>
+
                 <div class="selecter" data-seg="withPeople">
                   <p class="fld-t" id="nc-withPeople-t">With people</p>
                   <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-withPeople-t"></div>
@@ -1307,9 +1324,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
                   <label class="fld-t" for="nc-peopleNotes">Notes about how the pet is with people</label>
                   <div class="fld-box area"><textarea id="nc-peopleNotes" name="peopleNotes" placeholder="e.g. Luna loves anyone and everyone"></textarea></div>
                 </div>
-              </div>
 
-              <div class="nc-group">
                 <div class="selecter" data-seg="withDogs">
                   <p class="fld-t" id="nc-withDogs-t">With other dogs</p>
                   <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-withDogs-t"></div>
@@ -1320,53 +1335,55 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
                   <div class="fld-box area"><textarea id="nc-dogNotes" name="dogNotes" placeholder="e.g. Luna plays well with all other dogs"></textarea></div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- Emergency contact (430:29425) -->
-          <section class="nc-sec" data-sec="emergency">
-            <div class="nc-aside">
-              <div class="nc-aside-txt">
-                <h3>Emergency contact</h3>
+            <!-- ---- Step 5, Emergency (483:16807) ---- -->
+            <section class="nc-step" data-step="emergency" aria-label="Emergency contact">
+              <div class="nc-intro">
+                <div class="t">
+                  <img src="/assets/ico-contact-emergency.svg" width="24" height="24" alt="" aria-hidden="true" />
+                  <h3>Emergency contact</h3>
+                </div>
                 <p>Someone you will contact in case of an emergency</p>
               </div>
-              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
-            </div>
-            <div class="nc-col">
-              <div class="nc-head lead">
-                <img src="/assets/ico-contact-emergency.svg" width="24" height="24" alt="" aria-hidden="true" />
-                <h3>Emergency contact</h3>
+              <div class="nc-fields">
+                <div class="fld">
+                  <label class="fld-t" for="nc-ecName">Emergency contact name</label>
+                  <div class="fld-box"><input id="nc-ecName" name="ecName" placeholder="Name" autocomplete="off" /></div>
+                </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-ecRel">Relationship</label>
+                  <select class="fld-sel empty" id="nc-ecRel" name="ecRel"></select>
+                </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-ecEmail">Emergency contact email</label>
+                  <div class="fld-box"><input id="nc-ecEmail" name="ecEmail" type="email" placeholder="Email" autocomplete="off" /></div>
+                </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-ecPhone">Emergency contact phone number</label>
+                  <div class="fld-box"><input id="nc-ecPhone" name="ecPhone" type="tel" placeholder="Phone number" autocomplete="off" /></div>
+                </div>
               </div>
+            </section>
 
-              <div class="fld">
-                <label class="fld-t" for="nc-ecName">Emergency contact name</label>
-                <div class="fld-box"><input id="nc-ecName" name="ecName" placeholder="Name" autocomplete="off" /></div>
-              </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-ecRel">Relationship</label>
-                <select class="fld-sel empty" id="nc-ecRel" name="ecRel"></select>
-              </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-ecEmail">Emergency contact email</label>
-                <div class="fld-box"><input id="nc-ecEmail" name="ecEmail" type="email" placeholder="Email" autocomplete="off" /></div>
-              </div>
-              <div class="fld">
-                <label class="fld-t" for="nc-ecPhone">Emergency contact phone number</label>
-                <div class="fld-box"><input id="nc-ecPhone" name="ecPhone" type="tel" placeholder="Phone number" autocomplete="off" /></div>
-              </div>
-            </div>
-          </section>
-
-          <div class="nc-actions">
-            <span class="nc-req">* Required fields</span>
-            <button class="lbtn txt" type="button" id="nc-cancel">Cancel</button>
-            <button class="lbtn sec" type="button" id="nc-draft">Save draft</button>
-            <button class="lbtn pri" type="submit" id="nc-submit">Add client</button>
           </div>
         </form>
       </div>
-    </div>
 
+      <!-- Form actions (480:14910). A sibling of the scroller, so it holds
+           the bottom of the content area and never covers the sidebar. -->
+      <div class="nc-bar">
+        <span class="nc-req" id="nc-req">* Required fields</span>
+        <button class="lbtn txt" type="button" id="nc-prev">
+          <img src="/assets/ico-arrow-back.svg" width="16" height="16" alt="" aria-hidden="true" /> Previous
+        </button>
+        <button class="lbtn sec" type="button" id="nc-draft">Save draft</button>
+        <button class="lbtn pri" type="button" id="nc-next">Next
+          <img src="/assets/ico-arrow-forward-inv.svg" width="16" height="16" alt="" aria-hidden="true" />
+        </button>
+        <button class="lbtn pri" type="button" id="nc-submit">Add client</button>
+      </div>
+    </div>
     </div><!-- /main -->
   </div><!-- /shell -->
   </div><!-- /workspace -->
@@ -2130,6 +2147,7 @@ let pushNext = false;   // the next URL change is a new history entry
 
 function routePath() {
   let p = ROUTES[currentPage] || '';
+  if (currentPage === 'newclient') p += '/' + NC_STEPS[ncStep].slug;
   if (currentPage === 'calendar') {
     const d = new Date(currentDate.getFullYear(), currentDate.getMonth(), selectedDay);
     p += (p ? '/' : '') + currentView + '/' + formatDateKey(d);
@@ -2175,7 +2193,16 @@ function applyRoute() {
   // single-slug pages, so "clients" does not swallow it. An unknown slug
   // is not an error here - it lands on Home.
   const slug = SLUG_ALIAS[parts[0]] ? ROUTES[SLUG_ALIAS[parts[0]]] : (parts[0] || '');
-  const page = PAGE_BY_SLUG[parts.join('/')] || PAGE_BY_SLUG[slug] || 'home';
+  const page = PAGE_BY_SLUG[parts.join('/')] ||
+               PAGE_BY_SLUG[parts.slice(0, 2).join('/')] ||
+               PAGE_BY_SLUG[slug] || 'home';
+
+  // /clients/new on its own has no step in it; syncUrl below canonicalises
+  // it to /clients/new/owner without adding a history entry.
+  if (page === 'newclient') {
+    const i = NC_STEPS.map(function (st) { return st.slug; }).indexOf(parts[2]);
+    ncStep = i < 0 ? 0 : i;
+  }
 
   if (page === 'calendar') {
     if (parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
@@ -2270,6 +2297,12 @@ function selectRepeat(el) {
 }
 
 function showPage(page) {
+  // Walking away from a part-filled form asks first. Not while routing:
+  // the browser's own back button has already changed the URL by then.
+  if (currentPage === 'newclient' && page !== 'newclient' && ncDirty && !routing) {
+    if (!window.confirm('Leave the new client form? Your answers are kept as a draft, so they will be here when you come back.')) return;
+    ncDirty = false;
+  }
   // The trail is ours to keep: showPage only rewrites the hash in place.
   if (navBooted && !navGoingBack && page !== currentPage) {
     navStack.push(currentPage);
@@ -2890,7 +2923,16 @@ window.addEventListener('resize', function () {
 // type, so a refresh part-way through a long form loses nothing.
 const NC_DRAFT = 'bb.newclient.draft';
 const NC_CLIENTS = 'bb.clients.added';
-const NC_FOLLOW = 96;        // where the dot parks, from the top of the scroller
+
+// The five steps, in order. The slug is the last part of the URL
+// (/clients/new/pet) and the label is what the stepper shows.
+const NC_STEPS = [
+  { slug: 'owner',     label: 'Owner' },
+  { slug: 'pet',       label: 'Pet' },
+  { slug: 'health',    label: 'Health' },
+  { slug: 'care',      label: 'Care' },
+  { slug: 'emergency', label: 'Emergency' }
+];
 
 const NC_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN',
   'IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC',
@@ -2933,14 +2975,14 @@ const NC_BREEDS = ['Unknown / Mixed',
   'Devon Rex', 'Domestic Longhair', 'Domestic Shorthair', 'Maine Coon', 'Norwegian Forest Cat',
   'Persian', 'Ragdoll', 'Russian Blue', 'Scottish Fold', 'Siamese', 'Sphynx', 'Tabby'];
 
-// Required fields, in the order they appear - the first one missing is the
-// one we scroll to.
+// The asterisked fields, in the order they appear, each tied to the step
+// it lives on. Only Add client reads this; Next and Previous never do.
 const NC_REQUIRED = [
-  { k: 'ownerName', kind: 'input' }, { k: 'email', kind: 'input' },
-  { k: 'phone', kind: 'input' }, { k: 'addr1', kind: 'input' },
-  { k: 'city', kind: 'input' }, { k: 'state', kind: 'select' },
-  { k: 'zip', kind: 'input' }, { k: 'petType', kind: 'seg' },
-  { k: 'petName', kind: 'input' }
+  { k: 'ownerName', kind: 'input',  step: 0 }, { k: 'email', kind: 'input',  step: 0 },
+  { k: 'phone',     kind: 'input',  step: 0 }, { k: 'addr1', kind: 'input',  step: 0 },
+  { k: 'city',      kind: 'input',  step: 0 }, { k: 'state', kind: 'select', step: 0 },
+  { k: 'zip',       kind: 'input',  step: 0 },
+  { k: 'petType',   kind: 'seg',    step: 1 }, { k: 'petName', kind: 'input', step: 1 }
 ];
 
 const ncState = {
@@ -2948,6 +2990,9 @@ const ncState = {
   photo: '', meds: [], vaccines: [], vaxFiles: [],
   emailVerified: false, phoneVerified: false
 };
+let ncStep = 0;
+let ncSeen = [false, false, false, false, false];    // which steps have been opened
+let ncMissing = [false, false, false, false, false]; // red dots, raised by Add client
 let ncReady = false;
 let ncDirty = false;
 let ncSaveTimer = null;
@@ -3018,6 +3063,85 @@ function ncPaintToggles() {
     btn.setAttribute('aria-pressed', ncState.switches[key] ? 'true' : 'false');
   });
   ncEl('alone-for').hidden = !ncState.switches.alone;
+}
+
+// ---- the stepper and the step the walker is on ----
+function ncFilled(r) {
+  if (r.kind === 'seg') return !!ncState.segs[r.k];
+  const el = ncEl(r.k);
+  return !!(el && el.value.trim());
+}
+
+function ncStepFilled(i) {
+  return NC_REQUIRED.every(function (r) { return r.step !== i || ncFilled(r); });
+}
+
+function ncBuildStepper() {
+  ncEl('steps').innerHTML = NC_STEPS.map(function (s, i) {
+    const last = i === NC_STEPS.length - 1;
+    return '<div class="nc-st' + (last ? ' last' : '') + '">' +
+      '<button class="nc-st-b" type="button" data-go="' + i + '">' +
+        '<span class="nc-st-n" aria-hidden="true">' + (i + 1) +
+          '<span class="nc-st-miss" hidden></span></span>' +
+        '<span class="nc-st-l">' + esc(s.label) + '</span>' +
+      '</button>' +
+      (last ? '' : '<span class="nc-st-line"></span>') +
+      '</div>';
+  }).join('');
+  ncEl('steps').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-go]');
+    if (b) ncGoStep(+b.dataset.go);
+  });
+}
+
+// Current beats done, so the step being worked on always reads as the
+// purple one even when its fields are already filled.
+function ncPaintStepper() {
+  [].slice.call(ncEl('steps').children).forEach(function (el, i) {
+    const now = i === ncStep;
+    const filled = ncStepFilled(i);
+    const done = !now && ncSeen[i] && filled;
+    const miss = ncMissing[i] && !filled;
+    el.classList.toggle('now', now);
+    el.classList.toggle('done', done);
+    el.querySelector('.nc-st-miss').hidden = !miss;
+    el.querySelector('.nc-st-b').setAttribute('aria-label',
+      'Step ' + (i + 1) + ', ' + NC_STEPS[i].label +
+      (now ? ', current step' : done ? ', completed' : '') +
+      (miss ? ', missing required fields' : ''));
+    el.querySelector('.nc-st-b').setAttribute('aria-current', now ? 'step' : 'false');
+  });
+}
+
+// "* Required fields" belongs to the two steps that have any; Add client
+// stands in for Next on the last one.
+function ncPaintBar() {
+  const last = ncStep === NC_STEPS.length - 1;
+  ncEl('req').hidden = ncStep > 1;
+  ncEl('prev').hidden = ncStep === 0;
+  ncEl('next').hidden = last;
+  ncEl('submit').hidden = !last;
+}
+
+function ncGoStep(i, quiet) {
+  i = Math.max(0, Math.min(NC_STEPS.length - 1, i));
+  ncStep = i;
+  ncSeen[i] = true;
+  document.querySelectorAll('#page-newclient .nc-step').forEach(function (s, n) {
+    s.classList.toggle('on', n === i);
+  });
+  ncPaintStepper();
+  ncPaintBar();
+  const sc = ncEl('scroll');
+  if (sc) sc.scrollTop = 0;
+  // Which steps have been seen is part of the draft, but opening one is
+  // not an edit, so this saves without marking the form dirty.
+  clearTimeout(ncSaveTimer);
+  ncSaveTimer = setTimeout(ncSaveDraft, 400);
+  // Replacing rather than pushing keeps the whole form as one history
+  // entry, so the top-left Back leaves it instead of stepping backwards.
+  // The first paint is quiet: showPage is already about to push the URL.
+  if (!quiet && currentPage === 'newclient') { pushNext = false; syncUrl(); }
 }
 
 // ---- dates ----
@@ -3107,24 +3231,20 @@ function ncPaintPhoto() {
   ncEl('photo-btns').hidden = !ncState.photo;
 }
 
-function ncReadPhoto(file) {
+function ncPhotoError(msg) {
   const hint = ncEl('photo-hint');
-  hint.classList.remove('bad');
+  hint.textContent = msg || '';
+  hint.hidden = !msg;
+}
+
+function ncReadPhoto(file) {
+  ncPhotoError('');
   if (!file) return;
-  if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) {
-    hint.textContent = 'That file is not a JPG or PNG';
-    hint.classList.add('bad');
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    hint.textContent = 'That photo is over 5MB';
-    hint.classList.add('bad');
-    return;
-  }
+  if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) return ncPhotoError('That file is not a JPG or PNG');
+  if (file.size > 5 * 1024 * 1024) return ncPhotoError('That photo is over 5MB');
   const reader = new FileReader();
   reader.onload = function () {
     ncState.photo = reader.result;
-    hint.textContent = 'JPG or PNG, up to 5MB';
     ncPaintPhoto();
     ncTouch();
   };
@@ -3182,6 +3302,8 @@ function ncVaxRow(i, v) {
     '</div>';
 }
 
+// Only one row to start with; the Figma shows three to demonstrate the
+// chip states, not because a new pet has three vaccines.
 function ncRenderVaccines() {
   if (!ncState.vaccines.length) ncState.vaccines.push({ name: '', exp: '' });
   ncEl('vaccines').innerHTML = ncState.vaccines.map(function (v, i) { return ncVaxRow(i, v); }).join('');
@@ -3254,13 +3376,16 @@ function ncMoveBreedHi(step) {
 }
 
 // ---- draft ----
+// Every step's answers go in, whichever one is on screen, so Save draft
+// never depends on where the walker happens to be.
 function ncCollect() {
   const out = { segs: {}, switches: {}, fields: {},
                 breeds: ncState.breeds.slice(), photo: ncState.photo,
                 meds: ncState.meds, vaccines: ncState.vaccines,
                 vaxFiles: ncState.vaxFiles,
                 emailVerified: ncState.emailVerified,
-                phoneVerified: ncState.phoneVerified };
+                phoneVerified: ncState.phoneVerified,
+                seen: ncSeen.slice(), step: ncStep };
   Object.assign(out.segs, ncState.segs);
   Object.assign(out.switches, ncState.switches);
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
@@ -3270,7 +3395,7 @@ function ncCollect() {
 }
 
 // Also the first-run path: with no draft to read this fills in the empty
-// state, including the one medication and one vaccine row the page opens
+// state, including the one medication and one vaccine row the form opens
 // with.
 function ncApply(d) {
   d = d || {};
@@ -3283,6 +3408,7 @@ function ncApply(d) {
   ncState.vaxFiles = d.vaxFiles || [];
   ncState.emailVerified = !!d.emailVerified;
   ncState.phoneVerified = !!d.phoneVerified;
+  ncSeen = NC_STEPS.map(function (s, i) { return !!(d.seen && d.seen[i]); });
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
     if (d.fields && typeof d.fields[el.name] === 'string') el.value = d.fields[el.name];
   });
@@ -3321,6 +3447,7 @@ function ncClearDraft() {
 // typing does not write to storage on every keystroke.
 function ncTouch() {
   ncDirty = true;
+  ncPaintStepper();
   clearTimeout(ncSaveTimer);
   ncSaveTimer = setTimeout(ncSaveDraft, 400);
 }
@@ -3347,8 +3474,11 @@ function ncClearErrors() {
   document.querySelectorAll('#nc-form .bad').forEach(function (el) { el.classList.remove('bad'); });
 }
 
+// Only Add client calls this. It marks every missing field, raises a dot
+// on each step that has one, and opens the first of those steps.
 function ncValidate() {
   ncClearErrors();
+  const miss = NC_STEPS.map(function () { return false; });
   let first = null;
   NC_REQUIRED.forEach(function (r) {
     let empty = false, mark = null, focus = null;
@@ -3366,48 +3496,36 @@ function ncValidate() {
       mark = el.closest('.fld-box'); focus = el;
     }
     if (empty && mark) {
+      miss[r.step] = true;
       mark.classList.add('bad');
-      if (!first) first = { mark: mark, focus: focus };
+      if (!first) first = { step: r.step, mark: mark, focus: focus };
     }
   });
+  ncMissing = miss;
   if (first) {
+    if (first.step !== ncStep) ncGoStep(first.step);
+    ncPaintStepper();
     first.mark.scrollIntoView({ block: 'center', behavior: ncReduced() ? 'auto' : 'smooth' });
     if (first.focus) setTimeout(function () { first.focus.focus({ preventScroll: true }); }, ncReduced() ? 0 : 320);
+  } else {
+    ncPaintStepper();
   }
   return !first;
 }
 
-// ---- the scroll-following dot ----
-let ncFollowQueued = false;
-function ncFollow() {
-  ncFollowQueued = false;
-  const scroller = ncEl('scroll');
-  if (!scroller || !scroller.offsetParent) return;
-  const line = scroller.getBoundingClientRect().top + NC_FOLLOW;
-  const secs = [].slice.call(document.querySelectorAll('#page-newclient .nc-sec'));
-  // The last section is short enough that its line never reaches the park
-  // mark, so the end of the scroll hands off to it outright.
-  const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-  let active = atEnd ? secs[secs.length - 1] : null;
-  secs.forEach(function (s) {
-    const r = s.querySelector('.nc-sep').getBoundingClientRect();
-    if (!active && r.top <= line && r.bottom >= line) active = s;
-  });
-  // Above the first section, the dot waits at the top of the one coming.
-  if (!active) {
-    active = secs.filter(function (s) {
-      return s.querySelector('.nc-sep').getBoundingClientRect().top > line;
-    })[0] || secs[secs.length - 1];
-  }
-  secs.forEach(function (s) {
-    s.querySelector('.nc-dot').classList.toggle('on', s === active);
-  });
-}
-
-function ncQueueFollow() {
-  if (ncFollowQueued) return;
-  ncFollowQueued = true;
-  requestAnimationFrame(ncFollow);
+function ncSubmit() {
+  if (!ncValidate()) return;
+  const record = ncCollect();
+  record.addedAt = new Date().toISOString();
+  try {
+    const all = JSON.parse(localStorage.getItem(NC_CLIENTS) || '[]');
+    all.push(record);
+    localStorage.setItem(NC_CLIENTS, JSON.stringify(all));
+  } catch (err) { /* storage is blocked; the record still exists in memory */ }
+  ncClearDraft();
+  ncDirty = false;
+  ncToast((record.fields.petName || 'Client') + ' added');
+  setTimeout(function () { showPage('petlist'); }, 700);
 }
 
 // ---- wiring ----
@@ -3418,6 +3536,7 @@ function ncInit() {
   ncBuildSelects();
   ncBuildSegs();
   ncBuildToggles();
+  ncBuildStepper();
 
   const form = document.getElementById('nc-form');
 
@@ -3464,6 +3583,12 @@ function ncInit() {
     }
   });
 
+  // Enter inside a field should not add the client from step 1.
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (ncStep === NC_STEPS.length - 1) ncSubmit();
+  });
+
   ncWireDate(ncEl('birthday'), ncSyncAge);
   ncWireDate(ncEl('adopted'), null);
 
@@ -3473,6 +3598,7 @@ function ncInit() {
   ncEl('photo-remove').addEventListener('click', function () {
     ncState.photo = '';
     ncEl('photo-file').value = '';
+    ncPhotoError('');
     ncPaintPhoto();
     ncTouch();
   });
@@ -3524,13 +3650,11 @@ function ncInit() {
     ncState.meds.push({ name: '', dose: '', freq: '', food: false });
     ncRenderMeds();
     ncTouch();
-    ncQueueFollow();
   });
   ncEl('add-vax').addEventListener('click', function () {
     ncState.vaccines.push({ name: '', exp: '' });
     ncRenderVaccines();
     ncTouch();
-    ncQueueFollow();
   });
   ncEl('vax-upload').addEventListener('click', function () { ncEl('vax-file').click(); });
   ncEl('vax-file').addEventListener('change', function (e) {
@@ -3542,46 +3666,25 @@ function ncInit() {
   });
 
   // actions
+  ncEl('prev').addEventListener('click', function () { ncGoStep(ncStep - 1); });
+  ncEl('next').addEventListener('click', function () { ncGoStep(ncStep + 1); });
+  ncEl('submit').addEventListener('click', ncSubmit);
   ncEl('draft').addEventListener('click', function () {
     clearTimeout(ncSaveTimer);
     ncSaveDraft();
+    ncDirty = false;
     ncToast('Draft saved');
   });
-  ncEl('cancel').addEventListener('click', function () {
-    if (ncDirty && !window.confirm('Leave without adding this client? Your unsaved changes will be lost.')) return;
-    ncClearDraft();
-    ncDirty = false;
-    showPage('petlist');
-  });
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!ncValidate()) return;
-    const record = ncCollect();
-    record.addedAt = new Date().toISOString();
-    try {
-      const all = JSON.parse(localStorage.getItem(NC_CLIENTS) || '[]');
-      all.push(record);
-      localStorage.setItem(NC_CLIENTS, JSON.stringify(all));
-    } catch (err) { /* storage is blocked; the record still exists in memory */ }
-    ncClearDraft();
-    ncDirty = false;
-    ncToast((record.fields.petName || 'Client') + ' added');
-    setTimeout(function () { showPage('petlist'); }, 700);
-  });
-
-  ncEl('scroll').addEventListener('scroll', ncQueueFollow, { passive: true });
-  window.addEventListener('resize', ncQueueFollow);
 
   ncApply(ncLoadDraft());
-  ncQueueFollow();
 }
 
-// Called from showPage, so a direct link to /clients/new builds the form
-// before it is shown and picks the draft back up.
+// Called from showPage, so a direct link to /clients/new/health builds
+// the form before it is shown and picks the draft back up.
 function ncShow() {
   ncInit();
   ncClearErrors();
-  requestAnimationFrame(ncFollow);
+  ncGoStep(ncStep, true);
 }
 
 // ---- Back button + breadcrumbs -------------------------------------------
