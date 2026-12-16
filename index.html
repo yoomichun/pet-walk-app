@@ -60,7 +60,15 @@
   --sidenav-gap: 48px;         /* nav to page card, from 353:10276 */
   --app-inset: 24px;
   --page-inset: 40px;          /* side padding on page content below the nav */
+  --radius-4: 4px;             /* radius/4 - checkbox */
   --radius-8: 8px;             /* radius/8 */
+  --radius-full: 999px;        /* radius/full - pills and chips */
+  --fld-border: #DFE1E6;       /* borders/border - form field strokes */
+  --slate-400: #A5ADBA;        /* slate/400 - the switch track when off */
+  --primary-hover: #514D73;    /* primary/hover - text buttons */
+  --ok: #1FAD78;               /* feedback/success */
+  --warn: #F7CE45;             /* feedback/warning */
+  --nc-follow: 96px;           /* where the section dot parks while scrolling */
 
   /* ---- Elevation ----
      One place for every shadow in the app. --shadow-elevation-1 is the
@@ -560,6 +568,171 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .dd-opt:hover { background: var(--light-bg); }
 .dd-opt .dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
 .cat-swatch .dot.empty, .dd-opt .dot.empty { background: #E2E8F0; }
+/* ===== Form components (design system, file nIPAiPDkFj7qW1NzsHCbKx) =====
+   Input 455:3743, Selecter, Switch, Checkbox, Chip and Button, written
+   once here so the next form page uses the same classes rather than its
+   own. Colours come from the tokens above; the sizes are Figma's. */
+.fld { display: flex; flex-direction: column; gap: 8px; }
+.fld.grow { flex: 1 1 0; min-width: 0; }
+.fld-t { display: flex; gap: 4px; font-size: 14px; line-height: normal; color: var(--action-primary); }
+.fld-t .req { color: var(--badge-red); }
+/* An empty title keeps a second field level with the one beside it, the
+   way the Age row does in 447:7258. */
+.fld-t.blank { height: 16px; }
+.fld-box { display: flex; align-items: center; gap: 8px; width: 300px; height: 40px; padding: 0 12px; background: #fff; border: 1px solid var(--fld-border); border-radius: var(--radius-8); transition: border-color var(--dur-state) ease; }
+.fld.grow .fld-box, .fld.full .fld-box { width: 100%; }
+.fld-box:focus-within { border-color: var(--action-primary); }
+.fld-box.bad { border-color: var(--badge-red); }
+.fld-box input, .fld-box textarea { flex: 1 1 0; min-width: 0; padding: 0; border: none; background: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); }
+.fld-box input:focus, .fld-box textarea:focus { outline: none; }
+.fld-box input::placeholder, .fld-box textarea::placeholder { color: var(--nav-link-active); }
+.fld-box input[readonly] { color: var(--nav-link-active); }
+.fld-box.ro { background: var(--table-cell-bg); }
+.fld-box > img { display: block; flex-shrink: 0; }
+/* Multifield - 96 tall, padded on all four sides, text from the top. */
+.fld-box.area { height: 96px; align-items: flex-start; padding: 12px; }
+.fld-box.area textarea { height: 100%; resize: none; }
+.fld-note { font-size: 12px; line-height: normal; color: var(--brand-bark); }
+.fld-note[hidden] { display: none; }
+.fld-note.bad { color: var(--badge-red); }
+.fld-note .verify { padding: 0 0 0 8px; background: none; border: none; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--primary-hover); cursor: pointer; }
+.fld-note .verify:hover { text-decoration: underline; }
+
+/* Dropdown / Medium (51:7022). The arrow is the exported asset, drawn at
+   its own 16px, so the native menu and keyboard support come for free. */
+.fld-sel { width: 300px; height: 40px; padding: 0 34px 0 12px; background: #fff url('/assets/ico-arrow-drop-down.svg') no-repeat right 12px center; background-size: 16px 16px; border: 1px solid var(--fld-border); border-radius: var(--radius-8); -webkit-appearance: none; appearance: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); cursor: pointer; transition: border-color var(--dur-state) ease; }
+.fld.grow .fld-sel, .fld.full .fld-sel { width: 100%; }
+.fld-sel:focus { outline: none; border-color: var(--action-primary); }
+.fld-sel.empty { color: var(--nav-link-active); }
+.fld-sel.bad { border-color: var(--badge-red); }
+
+/* Selecter (271:247) - a lilac track with the chosen option filled. */
+.seg { display: flex; flex-direction: column; gap: 8px; }
+.seg-bar { display: inline-flex; align-self: flex-start; align-items: center; padding: 4px 6px; background: var(--nav-sub-bg); border-radius: var(--radius-full); }
+.seg-bar.bad { box-shadow: 0 0 0 1px var(--badge-red); }
+.seg-bar button { height: 40px; padding: 0 24px; border: none; background: none; border-radius: var(--radius-full); font-family: inherit; font-size: 14px; line-height: 18px; color: var(--brand-bark); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
+.seg-bar button:hover:not(.on) { background: var(--nav-sub-current); }
+.seg-bar button.on { background: var(--nav-link-active); color: var(--inverted); }
+.seg-bar button:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
+
+/* Switch (249:1352) - a 34x14 track with a 20px knob that overhangs it. */
+.swi { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: none; font-family: inherit; font-size: 16px; line-height: 28px; color: var(--brand-bark); cursor: pointer; }
+.swi-t { position: relative; flex-shrink: 0; width: 34px; height: 14px; border-radius: 7px; background: var(--slate-400); transition: background-color var(--dur-state) ease; }
+.swi-t::after { content: ''; position: absolute; top: -3px; left: -3px; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid var(--fld-border); box-shadow: var(--shadow-elevation-1); transition: transform var(--dur-state) ease, background-color var(--dur-state) ease, border-color var(--dur-state) ease; }
+.swi[aria-pressed="true"] .swi-t { background: var(--nav-sub-current); }
+.swi[aria-pressed="true"] .swi-t::after { transform: translateX(20px); background: var(--action-primary); border-color: var(--action-primary); }
+.swi:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; border-radius: 4px; }
+
+/* Checkbox (272:267) */
+.cbx { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: none; font-family: inherit; font-size: 16px; line-height: 28px; color: var(--brand-bark); cursor: pointer; }
+.cbx-b { position: relative; flex-shrink: 0; box-sizing: border-box; width: 16px; height: 16px; border: 1px solid var(--nav-link-active); border-radius: var(--radius-4); transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease; }
+.cbx[aria-pressed="true"] .cbx-b { background: var(--action-primary); border-color: var(--action-primary); }
+.cbx[aria-pressed="true"] .cbx-b::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--inverted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.cbx:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; border-radius: 4px; }
+
+/* Status chip (276:1793) - 140 wide, the icon and label inverted on the
+   feedback colour. */
+.vchip { display: inline-flex; align-items: center; justify-content: center; width: 140px; height: 30px; padding: 0 8px; border-radius: 100px; }
+.vchip[hidden] { display: none; }
+.vchip .in { display: flex; align-items: center; padding: 4px; }
+.vchip img { display: block; }
+.vchip span { padding: 3px 6px; font-size: 12px; line-height: 16px; color: var(--inverted); white-space: nowrap; }
+.vchip.ok { background: var(--ok); }
+.vchip.warn { background: var(--warn); }
+.vchip.gone { background: var(--badge-red); }
+
+/* Text button (392:22655, Text) and the large pills in the form actions. */
+.tbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--primary-hover); cursor: pointer; }
+.tbtn img { display: block; }
+.tbtn:hover:not([disabled]) { text-decoration: underline; }
+.tbtn[disabled] { color: var(--nav-soon); cursor: default; }
+.lbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: var(--radius-full); font-family: inherit; font-size: 16px; line-height: 24px; cursor: pointer; transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, color var(--dur-state) ease; }
+.lbtn.sec { background: #fff; border: 1px solid var(--nav-sub-current); color: var(--action-primary); }
+.lbtn.sec:hover { background: #F7F4FA; }
+.lbtn.pri { background: var(--action-primary); border: 1px solid var(--action-primary); color: var(--inverted); }
+.lbtn.pri:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.lbtn.txt { height: auto; padding: 4px 0; background: none; border: none; font-weight: 600; color: var(--primary-hover); }
+.lbtn.txt:hover { text-decoration: underline; }
+
+/* ===== Add New Client (398:27689) ==================================
+   A 180px title column, a hairline separator carrying the follower dot,
+   then 48px to the fields. The whole page scrolls inside the card so the
+   form actions can stick to its bottom edge. */
+.nc-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--page-inset); background: #fff; }
+.nc-intro { display: flex; flex-direction: column; gap: 4px; padding-bottom: 24px; }
+.nc-intro h2 { font-family: var(--font-brand); font-size: 26px; font-weight: 400; line-height: normal; color: var(--brand-bark); }
+.nc-intro p { font-size: 16px; line-height: 28px; color: var(--nav-link-active); }
+
+.nc-sec { display: flex; align-items: stretch; gap: 48px; }
+.nc-aside { display: flex; gap: 16px; flex-shrink: 0; align-self: stretch; }
+.nc-aside-txt { display: flex; flex-direction: column; gap: 4px; width: 180px; padding: 40px 0; }
+.nc-sec.first .nc-aside-txt { padding-top: 0; }
+.nc-aside-txt h3 { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: normal; color: var(--brand-bark); }
+.nc-aside-txt p { font-size: 14px; line-height: 18px; color: var(--nav-link-active); }
+/* The 1px rule is drawn as a background, so the dot inside it can sit in
+   flow and be made sticky without stretching the line. */
+.nc-sep { position: relative; flex-shrink: 0; width: 1px; background: var(--fld-border); }
+.nc-dot { display: block; position: sticky; top: var(--nc-follow); margin-left: -5.5px; opacity: 0; transition: opacity var(--dur-state) ease; }
+.nc-dot.on { opacity: 1; }
+
+.nc-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.nc-head { display: flex; align-items: center; gap: 8px; width: 100%; padding-top: 40px; }
+.nc-head.tight { padding-top: 16px; }
+.nc-sec.first .nc-head.lead { padding-top: 0; }
+.nc-head > img { display: block; flex-shrink: 0; }
+.nc-head h3 { font-family: var(--font-brand); font-size: 20px; font-weight: 400; line-height: normal; color: var(--nav-link-active); }
+.nc-head .acts { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.nc-row { display: flex; align-items: flex-start; gap: 24px; width: 100%; }
+.nc-row.g16 { gap: 16px; }
+.nc-row.bot { align-items: flex-end; }
+.nc-row.tight { width: auto; align-self: flex-start; }
+.nc-group { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.nc-group[hidden] { display: none; }
+
+/* Photo Section (464:9610) - a 120px ring that becomes the preview. */
+.nc-photo { display: flex; align-items: center; gap: 24px; }
+.photo-tile { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 120px; height: 120px; padding: 0; overflow: hidden; background: #fff; border: 1px solid var(--fld-border); border-radius: var(--radius-full); cursor: pointer; }
+.photo-tile > img { display: block; }
+.photo-tile .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.photo-hint { font-size: 12px; line-height: 16px; color: var(--nav-link-active); }
+.photo-hint.bad { color: var(--badge-red); }
+.photo-btns { display: flex; gap: 16px; }
+.photo-btns[hidden] { display: none; }
+
+/* Breed - a type-ahead that keeps each pick as a chip. */
+.breed { position: relative; width: 300px; }
+.breed-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; padding: 6px 34px 6px 12px; background: #fff url('/assets/ico-arrow-drop-down.svg') no-repeat right 12px top 11px; background-size: 16px 16px; border: 1px solid var(--fld-border); border-radius: var(--radius-8); cursor: text; transition: border-color var(--dur-state) ease; }
+.breed-box:focus-within { border-color: var(--action-primary); }
+.breed-box input { flex: 1 1 60px; min-width: 60px; height: 26px; padding: 0; border: none; background: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--brand-bark); }
+.breed-box input:focus { outline: none; }
+.breed-box input::placeholder { color: var(--nav-link-active); }
+.breed-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 10px; background: var(--nav-sub-bg); border-radius: var(--radius-full); font-size: 13px; line-height: 22px; color: var(--brand-bark); }
+.breed-chip button { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: none; border-radius: 50%; background: none; font-family: inherit; font-size: 14px; line-height: 1; color: var(--action-primary); cursor: pointer; transition: background-color var(--dur-state) ease; }
+.breed-chip button:hover { background: var(--nav-sub-current); }
+.breed-menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 100%; max-height: 224px; overflow: auto; padding: 4px; background: #fff; border: 1px solid var(--fld-border); border-radius: var(--radius-8); box-shadow: var(--shadow-elevation-1); }
+.breed-menu[hidden] { display: none; }
+.breed-menu button { display: block; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background: none; font-family: inherit; font-size: 14px; line-height: 20px; color: var(--brand-bark); text-align: left; cursor: pointer; transition: background-color var(--dur-state) ease; }
+.breed-menu button:hover, .breed-menu button.hi { background: var(--nav-sub-bg); }
+.breed-menu p { padding: 8px 10px; font-size: 14px; line-height: 20px; color: var(--nav-link-active); }
+
+/* Form actions (457:5665) - sticky to the bottom of the card, which is
+   the bottom of the window, and the width of the form. */
+.nc-actions { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 40px; padding: 16px 0; background: #fff; border-top: 1px solid var(--fld-border); }
+.nc-req { font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
+
+.nc-toast { position: fixed; z-index: 120; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 20px; background: var(--brand-bark); border-radius: var(--radius-full); font-size: 14px; line-height: 24px; color: var(--inverted); box-shadow: var(--shadow-elevation-1); opacity: 0; visibility: hidden; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
+.nc-toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s; }
+
+/* The verification tick is the exported check_circle painted through a
+   mask, so the same glyph serves the unverified grey and the success
+   green without a second export. */
+.vfy-ico { display: block; flex-shrink: 0; width: 16px; height: 16px; background-color: var(--nav-sub-bg);
+  -webkit-mask: url('/assets/ico-check-grey.svg') center / contain no-repeat; mask: url('/assets/ico-check-grey.svg') center / contain no-repeat;
+  transition: background-color var(--dur-state) ease; }
+.vfy-ico[hidden] { display: none; }
+.vfy-ico.ok { background-color: var(--ok); }
+
 /* ===== Reduced motion ==============================================
    Anyone who has asked their system for less movement gets none of the
    above: states change instantly, pages appear without a fade, and the
@@ -575,6 +748,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
   .page.active { animation: none; }
   .nav-chev { transition: none; }
   .notif-panel { transition: none; }
+  .nc-dot, .nc-toast { transition: none; }
+  .nc-scroll { scroll-behavior: auto !important; }
 }
 </style>
 </head>
@@ -838,9 +1013,364 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       </div>
     </div>
 
+    <!-- ===== Add New Client (398:27689) ===== -->
+    <div class="page" id="page-newclient">
+      <div class="nc-scroll" id="nc-scroll">
+
+        <div class="nc-intro">
+          <h2>Add New Client</h2>
+          <p>Create a profile for a pet and record their owner&rsquo;s contact details.</p>
+        </div>
+
+        <form class="nc-form" id="nc-form" novalidate>
+
+          <!-- Owner details (430:29031) -->
+          <section class="nc-sec first" data-sec="owner">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Owner details</h3>
+                <p>Input pet owner&rsquo;s details. Email and phone number must be verified for account validation</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-person.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Owner details</h3>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-ownerName">Owner full name <span class="req">*</span></label>
+                <div class="fld-box"><input id="nc-ownerName" name="ownerName" placeholder="e.g. Sarah Kim" autocomplete="off" /></div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-email">Email <span class="req">*</span></label>
+                <div class="fld-box"><input id="nc-email" name="email" type="email" placeholder="name@example.com" autocomplete="off" /><span class="vfy-ico" aria-hidden="true" hidden></span></div>
+                <p class="fld-note" id="nc-email-note" hidden></p>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-phone">Phone <span class="req">*</span></label>
+                <div class="fld-box"><input id="nc-phone" name="phone" type="tel" placeholder="(555) 000-0000" autocomplete="off" /><span class="vfy-ico" aria-hidden="true" hidden></span></div>
+                <p class="fld-note" id="nc-phone-note" hidden></p>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-addr1">Address <span class="req">*</span></label>
+                <div class="fld-box"><input id="nc-addr1" name="addr1" placeholder="Address 1" autocomplete="off" /></div>
+              </div>
+              <div class="fld">
+                <div class="fld-box"><input id="nc-addr2" name="addr2" placeholder="Address 2" aria-label="Address 2" autocomplete="off" /></div>
+              </div>
+
+              <div class="nc-row">
+                <div class="fld grow">
+                  <div class="fld-box"><input id="nc-city" name="city" placeholder="City" aria-label="City, required" autocomplete="off" /></div>
+                </div>
+                <div class="fld grow">
+                  <select class="fld-sel empty" id="nc-state" name="state" aria-label="State, required"></select>
+                </div>
+                <div class="fld grow">
+                  <div class="fld-box"><input id="nc-zip" name="zip" placeholder="Zip" aria-label="Zip, required" autocomplete="off" /></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pet Details (427:29021) -->
+          <section class="nc-sec" data-sec="pet">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Pet details</h3>
+                <p>Basic details of the pet</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-photo-library.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Upload photo</h3>
+              </div>
+              <div class="nc-photo">
+                <button class="photo-tile" type="button" id="nc-photo-tile" aria-label="Upload a pet photo">
+                  <img class="ph" src="/assets/ico-add-24.svg" width="24" height="24" alt="" aria-hidden="true" />
+                </button>
+                <div class="photo-side">
+                  <p class="photo-hint" id="nc-photo-hint">JPG or PNG, up to 5MB</p>
+                  <div class="photo-btns" id="nc-photo-btns" hidden>
+                    <button class="tbtn" type="button" id="nc-photo-replace">Replace</button>
+                    <button class="tbtn" type="button" id="nc-photo-remove">Remove</button>
+                  </div>
+                </div>
+                <input type="file" id="nc-photo-file" accept="image/jpeg,image/png" hidden />
+              </div>
+
+              <div class="nc-head">
+                <img src="/assets/ico-pets.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Basic pet details</h3>
+              </div>
+
+              <div class="seg" data-seg="petType">
+                <p class="fld-t" id="nc-petType-t">Pet type <span class="req">*</span></p>
+                <div class="seg-bar" role="radiogroup" aria-labelledby="nc-petType-t"></div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-petName">Pet name <span class="req">*</span></label>
+                <div class="fld-box"><input id="nc-petName" name="petName" placeholder="e.g. Luna" autocomplete="off" /></div>
+              </div>
+
+              <button class="swi" type="button" id="nc-microchipped" aria-pressed="false"><span class="swi-t"></span>Microchipped</button>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-breed-input">Breed</label>
+                <div class="breed" id="nc-breed">
+                  <div class="breed-box" id="nc-breed-box">
+                    <input id="nc-breed-input" placeholder="Search breeds" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="nc-breed-menu" />
+                  </div>
+                  <div class="breed-menu" id="nc-breed-menu" role="listbox" hidden></div>
+                </div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-color">Color</label>
+                <div class="fld-box"><input id="nc-color" name="color" placeholder="e.g. Black and white" autocomplete="off" /></div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-size">Size</label>
+                <select class="fld-sel empty" id="nc-size" name="size"></select>
+              </div>
+
+              <div class="nc-row g16 tight">
+                <div class="fld">
+                  <label class="fld-t" for="nc-weight">Weight</label>
+                  <div class="fld-box"><input id="nc-weight" name="weight" type="number" min="0" step="0.1" placeholder="e.g. 25" autocomplete="off" /></div>
+                </div>
+                <div class="fld">
+                  <label class="fld-t" for="nc-unit">Unit</label>
+                  <select class="fld-sel empty" id="nc-unit" name="unit" style="width: 172px"></select>
+                </div>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-birthday">Birthday</label>
+                <div class="fld-box"><input id="nc-birthday" name="birthday" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" /><img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
+                <p class="fld-note">Leave blank if the birthday is unknown</p>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-adopted">Adoption date</label>
+                <div class="fld-box"><input id="nc-adopted" name="adopted" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" autocomplete="off" /><img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div>
+              </div>
+
+              <div class="nc-row g16 tight">
+                <div class="fld">
+                  <label class="fld-t" for="nc-ageYears">Age</label>
+                  <div class="fld-box"><input id="nc-ageYears" name="ageYears" inputmode="numeric" placeholder="Years" autocomplete="off" /></div>
+                </div>
+                <div class="fld">
+                  <p class="fld-t blank" aria-hidden="true"></p>
+                  <div class="fld-box"><input id="nc-ageMonths" name="ageMonths" inputmode="numeric" placeholder="Months" aria-label="Age in months" autocomplete="off" /></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Medical details (443:3541) -->
+          <section class="nc-sec" data-sec="medical">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Medical details</h3>
+                <p>Health conditions, medication and vet info.</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-medical-services.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Medical conditions</h3>
+              </div>
+
+              <button class="swi" type="button" id="nc-neutered" aria-pressed="false"><span class="swi-t"></span>Neutered / Spayed</button>
+
+              <div class="fld full">
+                <label class="fld-t" for="nc-conditions">List any current medical conditions that the pet has</label>
+                <div class="fld-box area"><textarea id="nc-conditions" name="conditions" placeholder="e.g. Luna has hypothyroidism. It&rsquo;s controlled with one daily pill,"></textarea></div>
+              </div>
+              <div class="fld full">
+                <label class="fld-t" for="nc-health">Any other information about the pet&rsquo;s health</label>
+                <div class="fld-box area"><textarea id="nc-health" name="health" placeholder="e.g. Luna has itchy skin and paws flare up in spring and fall. Wipe paws after walks."></textarea></div>
+              </div>
+
+              <div class="nc-head tight">
+                <img src="/assets/ico-pill.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Medication</h3>
+              </div>
+              <div class="nc-group" id="nc-meds"></div>
+              <button class="tbtn" type="button" id="nc-add-med"><img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add medication</button>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-clinic">Pet&rsquo;s Clinic</label>
+                <div class="fld-box"><input id="nc-clinic" name="clinic" placeholder="e.g. Bond Vet" autocomplete="off" /></div>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-vet">Pet&rsquo;s Veterinarian</label>
+                <div class="fld-box"><input id="nc-vet" name="vet" placeholder="e.g. Dr. Lee" autocomplete="off" /></div>
+              </div>
+
+              <div class="nc-head tight">
+                <img src="/assets/ico-vaccines.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Vaccination</h3>
+                <span class="acts">
+                  <button class="tbtn" type="button" id="nc-vax-history" disabled title="No vaccination history yet">History</button>
+                  <button class="btn-pill" type="button" id="nc-vax-upload">Upload documents</button>
+                  <input type="file" id="nc-vax-file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden />
+                </span>
+              </div>
+              <p class="fld-note" id="nc-vax-files" hidden></p>
+              <div class="nc-group" id="nc-vaccines"></div>
+              <button class="tbtn" type="button" id="nc-add-vax"><img src="/assets/ico-add-16.svg" width="16" height="16" alt="" aria-hidden="true" /> Add vaccine</button>
+            </div>
+          </section>
+
+          <!-- Care instructions (450:4034) -->
+          <section class="nc-sec" data-sec="care">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Care instructions</h3>
+                <p>Fill as much information as you know</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-daily-care.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Daily care</h3>
+              </div>
+
+              <div class="seg" data-seg="potty">
+                <p class="fld-t" id="nc-potty-t">Potty break</p>
+                <div class="seg-bar" role="radiogroup" aria-labelledby="nc-potty-t"></div>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-pottyNotes">Potty break notes</label>
+                <div class="fld-box area"><textarea id="nc-pottyNotes" name="pottyNotes" placeholder="e.g. Luna can use pee pads indoors"></textarea></div>
+              </div>
+
+              <button class="swi" type="button" id="nc-alone" aria-pressed="false" aria-controls="nc-alone-for"><span class="swi-t"></span>Can be left alone</button>
+              <div class="nc-group" id="nc-alone-for" hidden>
+                <div class="seg" data-seg="aloneFor">
+                  <p class="fld-t" id="nc-aloneFor-t">Can be left alone for:</p>
+                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-aloneFor-t"></div>
+                </div>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-aloneNotes">Notes about being left alone</label>
+                <div class="fld-box area"><textarea id="nc-aloneNotes" name="aloneNotes" placeholder="e.g. Luna can be left alone but please put her in her crate"></textarea></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Personality & behavior (457:5421) -->
+          <section class="nc-sec" data-sec="personality">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Personality &amp; behavior</h3>
+                <p>How the pet acts around people and other dogs.</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-favorite.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Personality</h3>
+              </div>
+
+              <button class="swi" type="button" id="nc-houseTrained" aria-pressed="false"><span class="swi-t"></span>House trained</button>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-energy">Energy level</label>
+                <select class="fld-sel empty" id="nc-energy" name="energy"></select>
+              </div>
+
+              <div class="nc-group">
+                <div class="seg" data-seg="withPeople">
+                  <p class="fld-t" id="nc-withPeople-t">With people</p>
+                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-withPeople-t"></div>
+                </div>
+                <button class="cbx" type="button" id="nc-bitePeople" aria-pressed="false"><span class="cbx-b"></span>May / Will bite</button>
+                <div class="fld">
+                  <label class="fld-t" for="nc-peopleNotes">Notes about how the pet is with people</label>
+                  <div class="fld-box area"><textarea id="nc-peopleNotes" name="peopleNotes" placeholder="e.g. Luna loves anyone and everyone"></textarea></div>
+                </div>
+              </div>
+
+              <div class="nc-group">
+                <div class="seg" data-seg="withDogs">
+                  <p class="fld-t" id="nc-withDogs-t">With other dogs</p>
+                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-withDogs-t"></div>
+                </div>
+                <button class="cbx" type="button" id="nc-biteDogs" aria-pressed="false"><span class="cbx-b"></span>May / Will bite</button>
+                <div class="fld">
+                  <label class="fld-t" for="nc-dogNotes">Notes about how the pet is with other dogs</label>
+                  <div class="fld-box area"><textarea id="nc-dogNotes" name="dogNotes" placeholder="e.g. Luna plays well with all other dogs"></textarea></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Emergency contact (430:29425) -->
+          <section class="nc-sec" data-sec="emergency">
+            <div class="nc-aside">
+              <div class="nc-aside-txt">
+                <h3>Emergency contact</h3>
+                <p>Someone you will contact in case of an emergency</p>
+              </div>
+              <div class="nc-sep"><img class="nc-dot" src="/assets/follower.svg" width="12" height="12" alt="" aria-hidden="true" /></div>
+            </div>
+            <div class="nc-col">
+              <div class="nc-head lead">
+                <img src="/assets/ico-contact-emergency.svg" width="24" height="24" alt="" aria-hidden="true" />
+                <h3>Emergency contact</h3>
+              </div>
+
+              <div class="fld">
+                <label class="fld-t" for="nc-ecName">Emergency contact name</label>
+                <div class="fld-box"><input id="nc-ecName" name="ecName" placeholder="Name" autocomplete="off" /></div>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-ecRel">Relationship</label>
+                <select class="fld-sel empty" id="nc-ecRel" name="ecRel"></select>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-ecEmail">Emergency contact email</label>
+                <div class="fld-box"><input id="nc-ecEmail" name="ecEmail" type="email" placeholder="Email" autocomplete="off" /></div>
+              </div>
+              <div class="fld">
+                <label class="fld-t" for="nc-ecPhone">Emergency contact phone number</label>
+                <div class="fld-box"><input id="nc-ecPhone" name="ecPhone" type="tel" placeholder="Phone number" autocomplete="off" /></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="nc-actions">
+            <span class="nc-req">* Required fields</span>
+            <button class="lbtn txt" type="button" id="nc-cancel">Cancel</button>
+            <button class="lbtn sec" type="button" id="nc-draft">Save draft</button>
+            <button class="lbtn pri" type="submit" id="nc-submit">Add client</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     </div><!-- /main -->
   </div><!-- /shell -->
   </div><!-- /workspace -->
+
+  <!-- Confirmations from the Add New Client form. -->
+  <div class="nc-toast" id="nc-toast" role="status" aria-live="polite"></div>
 
   <!-- Outside the sidebar so its scrolling cannot clip the flyout. -->
   <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
@@ -1579,7 +2109,8 @@ const ROUTES = {
   petlist:   'clients',
   invoicing: 'invoices',
   staff:     'staff',
-  services:  'services'
+  services:  'services',
+  newclient: 'clients/new'
 };
 const PAGE_BY_SLUG = { '': 'home' };
 // "Services & Holidays" became "Manage Services"; anything that linked to
@@ -1638,9 +2169,11 @@ function applyRoute() {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'index.html') parts.shift();
 
-  // An unknown slug is not an error here - it lands on Home.
+  // A two-segment page like /clients/new is matched whole before the
+  // single-slug pages, so "clients" does not swallow it. An unknown slug
+  // is not an error here - it lands on Home.
   const slug = SLUG_ALIAS[parts[0]] ? ROUTES[SLUG_ALIAS[parts[0]]] : (parts[0] || '');
-  const page = PAGE_BY_SLUG[slug] || 'home';
+  const page = PAGE_BY_SLUG[parts.join('/')] || PAGE_BY_SLUG[slug] || 'home';
 
   if (page === 'calendar') {
     if (parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
@@ -1751,6 +2284,7 @@ function showPage(page) {
   renderCrumbs();
   pushNext = true;
   if (page === 'home') renderHome();
+  if (page === 'newclient') ncShow();
   if (page === 'calendar') renderView();
   else syncUrl();
 }
@@ -1767,7 +2301,7 @@ document.querySelectorAll('[data-page]').forEach(function (el) {
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home', page: 'home' },
   { id: 'clients', label: 'Clients', icon: 'clients', items: [
-      { label: 'Add New Client' }, { label: 'Documents' }, { label: 'Keys' },
+      { label: 'Add New Client', page: 'newclient' }, { label: 'Documents' }, { label: 'Keys' },
       { label: 'Pet List', page: 'petlist' }, { label: 'Vet List' } ] },
   { id: 'schedule', label: 'Schedule', icon: 'schedule', items: [
       { label: 'Calendar', page: 'calendar' }, { label: 'Daily Summary' },
@@ -2348,6 +2882,700 @@ window.addEventListener('resize', function () {
   if (notifPanel.classList.contains('open')) placeNotifPanel();
 });
 
+// ---- Add New Client (398:27689) -----------------------------------------
+// One page, six sections, all of it driven from the values below so the
+// options live in one place. The draft is written to localStorage as you
+// type, so a refresh part-way through a long form loses nothing.
+const NC_DRAFT = 'bb.newclient.draft';
+const NC_CLIENTS = 'bb.clients.added';
+const NC_FOLLOW = 96;        // where the dot parks, from the top of the scroller
+
+const NC_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN',
+  'IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC',
+  'ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+const NC_SELECTS = {
+  state:  { ph: 'State', opts: NC_STATES },
+  size:   { ph: 'Select size', opts: ['Small', 'Medium', 'Large', 'Extra large'] },
+  unit:   { ph: 'Select lb or kg', opts: ['lb', 'kg'] },
+  energy: { ph: 'Needs a lot of exercise',
+            opts: ['Low', 'Moderate', 'High', 'Needs a lot of exercise'] },
+  ecRel:  { ph: 'Select',
+            opts: ['Partner', 'Family', 'Friend', 'Neighbour', 'Roommate', 'Other'] }
+};
+const NC_SEGS = {
+  petType:    ['Dog', 'Cat', 'Other'],
+  potty:      ['Every hour', 'Every 3 hours', 'Every 5 hours'],
+  aloneFor:   ['Under 1 hour', 'Up to 4 hours', 'All day'],
+  withPeople: ['Loves', 'Selective', 'Nervous', 'Reactive', 'Avoid'],
+  withDogs:   ['Loves', 'Selective', 'Nervous', 'Reactive', 'Avoid']
+};
+// Enough to make the type-ahead real. "Unknown / Mixed" is first so a
+// walker who does not know the breed does not have to scroll for it.
+const NC_BREEDS = ['Unknown / Mixed',
+  'Affenpinscher', 'Airedale Terrier', 'Akita', 'Alaskan Malamute', 'American Bulldog',
+  'Australian Cattle Dog', 'Australian Shepherd', 'Basenji', 'Basset Hound', 'Beagle',
+  'Bearded Collie', 'Bernese Mountain Dog', 'Bichon Frise', 'Bloodhound', 'Border Collie',
+  'Border Terrier', 'Boston Terrier', 'Boxer', 'Brittany', 'Bull Terrier', 'Bulldog',
+  'Cairn Terrier', 'Cane Corso', 'Cavalier King Charles Spaniel', 'Chihuahua', 'Chow Chow',
+  'Cocker Spaniel', 'Collie', 'Corgi', 'Dachshund', 'Dalmatian', 'Doberman Pinscher',
+  'English Setter', 'English Springer Spaniel', 'French Bulldog', 'German Shepherd',
+  'German Shorthaired Pointer', 'Golden Retriever', 'Great Dane', 'Great Pyrenees',
+  'Greyhound', 'Havanese', 'Irish Setter', 'Italian Greyhound', 'Jack Russell Terrier',
+  'Labrador Retriever', 'Lhasa Apso', 'Maltese', 'Mastiff', 'Miniature Schnauzer',
+  'Newfoundland', 'Papillon', 'Pekingese', 'Pit Bull Terrier', 'Pomeranian', 'Poodle',
+  'Portuguese Water Dog', 'Pug', 'Rhodesian Ridgeback', 'Rottweiler', 'Saint Bernard',
+  'Samoyed', 'Schnauzer', 'Scottish Terrier', 'Shar Pei', 'Shetland Sheepdog', 'Shiba Inu',
+  'Shih Tzu', 'Siberian Husky', 'Staffordshire Bull Terrier', 'Vizsla', 'Weimaraner',
+  'Welsh Terrier', 'West Highland White Terrier', 'Whippet', 'Yorkshire Terrier',
+  'Abyssinian', 'American Shorthair', 'Bengal', 'Birman', 'British Shorthair', 'Burmese',
+  'Devon Rex', 'Domestic Longhair', 'Domestic Shorthair', 'Maine Coon', 'Norwegian Forest Cat',
+  'Persian', 'Ragdoll', 'Russian Blue', 'Scottish Fold', 'Siamese', 'Sphynx', 'Tabby'];
+
+// Required fields, in the order they appear - the first one missing is the
+// one we scroll to.
+const NC_REQUIRED = [
+  { k: 'ownerName', kind: 'input' }, { k: 'email', kind: 'input' },
+  { k: 'phone', kind: 'input' }, { k: 'addr1', kind: 'input' },
+  { k: 'city', kind: 'input' }, { k: 'state', kind: 'select' },
+  { k: 'zip', kind: 'input' }, { k: 'petType', kind: 'seg' },
+  { k: 'petName', kind: 'input' }
+];
+
+const ncState = {
+  segs: {}, switches: {}, boxes: {}, breeds: [],
+  photo: '', meds: [], vaccines: [], vaxFiles: [],
+  emailVerified: false, phoneVerified: false
+};
+let ncReady = false;
+let ncDirty = false;
+let ncSaveTimer = null;
+
+function ncEl(id) { return document.getElementById('nc-' + id); }
+function ncReduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+// ---- small builders ----
+function ncBuildSelects() {
+  Object.keys(NC_SELECTS).forEach(function (k) {
+    const sel = ncEl(k);
+    const spec = NC_SELECTS[k];
+    sel.innerHTML = '<option value="">' + esc(spec.ph) + '</option>' +
+      spec.opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
+    sel.addEventListener('change', function () {
+      sel.classList.toggle('empty', !sel.value);
+      sel.classList.remove('bad');
+      ncTouch();
+    });
+  });
+}
+
+function ncBuildSegs() {
+  document.querySelectorAll('#page-newclient .seg').forEach(function (seg) {
+    const key = seg.dataset.seg;
+    const bar = seg.querySelector('.seg-bar');
+    bar.innerHTML = NC_SEGS[key].map(function (o) {
+      return '<button type="button" role="radio" aria-checked="false" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+    }).join('');
+    bar.addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      // Clicking the chosen option again clears it, so an optional answer
+      // can be taken back.
+      ncState.segs[key] = ncState.segs[key] === b.dataset.v ? '' : b.dataset.v;
+      ncPaintSeg(key);
+      bar.classList.remove('bad');
+      ncTouch();
+    });
+  });
+}
+
+function ncPaintSeg(key) {
+  const bar = document.querySelector('#page-newclient .seg[data-seg="' + key + '"] .seg-bar');
+  if (!bar) return;
+  bar.querySelectorAll('button').forEach(function (b) {
+    const on = b.dataset.v === ncState.segs[key];
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+
+function ncBuildToggles() {
+  document.querySelectorAll('#page-newclient .swi[id], #page-newclient .cbx[id]').forEach(function (btn) {
+    const key = btn.id.replace(/^nc-/, '');
+    btn.addEventListener('click', function () {
+      ncState.switches[key] = !ncState.switches[key];
+      btn.setAttribute('aria-pressed', ncState.switches[key] ? 'true' : 'false');
+      if (key === 'alone') ncEl('alone-for').hidden = !ncState.switches.alone;
+      ncTouch();
+    });
+  });
+}
+
+function ncPaintToggles() {
+  document.querySelectorAll('#page-newclient .swi[id], #page-newclient .cbx[id]').forEach(function (btn) {
+    const key = btn.id.replace(/^nc-/, '');
+    btn.setAttribute('aria-pressed', ncState.switches[key] ? 'true' : 'false');
+  });
+  ncEl('alone-for').hidden = !ncState.switches.alone;
+}
+
+// ---- dates ----
+// Typed as digits, punctuated for you, so the field always reads MM/DD/YYYY.
+function ncMaskDate(v) {
+  const d = v.replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return d.slice(0, 2) + '/' + d.slice(2);
+  return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+}
+
+function ncParseDate(v) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((v || '').trim());
+  if (!m) return null;
+  const mo = +m[1], da = +m[2], yr = +m[3];
+  const d = new Date(yr, mo - 1, da);
+  if (d.getFullYear() !== yr || d.getMonth() !== mo - 1 || d.getDate() !== da) return null;
+  return d;
+}
+
+function ncWireDate(input, after) {
+  input.addEventListener('input', function () {
+    const pos = input.selectionStart === input.value.length;
+    input.value = ncMaskDate(input.value);
+    if (pos) input.setSelectionRange(input.value.length, input.value.length);
+    if (after) after();
+    ncTouch();
+  });
+}
+
+// Birthday drives the age; with no birthday the walker types an estimate.
+function ncSyncAge() {
+  const born = ncParseDate(ncEl('birthday').value);
+  const years = ncEl('ageYears'), months = ncEl('ageMonths');
+  if (born) {
+    const now = new Date();
+    let m = (now.getFullYear() - born.getFullYear()) * 12 + (now.getMonth() - born.getMonth());
+    if (now.getDate() < born.getDate()) m -= 1;
+    if (m < 0) m = 0;
+    years.value = String(Math.floor(m / 12));
+    months.value = String(m % 12);
+  }
+  [years, months].forEach(function (el) {
+    el.readOnly = !!born;
+    el.closest('.fld-box').classList.toggle('ro', !!born);
+    if (!born && el.dataset.auto === '1') el.value = '';
+    el.dataset.auto = born ? '1' : '';
+  });
+}
+
+// ---- email and phone verification ----
+function ncVerifyRow(kind) {
+  const input = ncEl(kind);
+  const icon = input.parentNode.querySelector('.vfy-ico');
+  const note = ncEl(kind + '-note');
+  const filled = input.value.trim() !== '';
+  const done = ncState[kind + 'Verified'];
+  const label = kind === 'email' ? 'Email' : 'Phone';
+  icon.hidden = !filled;
+  note.hidden = !filled;
+  if (!filled) return;
+  icon.classList.toggle('ok', done);
+  if (done) {
+    note.textContent = label + ' verified';
+  } else {
+    note.innerHTML = esc(label + ' not verified') +
+      '<button class="verify" type="button" data-vfy="' + kind + '">Verify now</button>';
+  }
+}
+
+// ---- photo ----
+function ncPaintPhoto() {
+  const tile = ncEl('photo-tile');
+  const old = tile.querySelector('.pv');
+  if (old) old.remove();
+  const plus = tile.querySelector('.ph');
+  if (ncState.photo) {
+    const img = document.createElement('img');
+    img.className = 'pv';
+    img.src = ncState.photo;
+    img.alt = 'Pet photo preview';
+    tile.appendChild(img);
+    plus.hidden = true;
+  } else {
+    plus.hidden = false;
+  }
+  ncEl('photo-btns').hidden = !ncState.photo;
+}
+
+function ncReadPhoto(file) {
+  const hint = ncEl('photo-hint');
+  hint.classList.remove('bad');
+  if (!file) return;
+  if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) {
+    hint.textContent = 'That file is not a JPG or PNG';
+    hint.classList.add('bad');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    hint.textContent = 'That photo is over 5MB';
+    hint.classList.add('bad');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function () {
+    ncState.photo = reader.result;
+    hint.textContent = 'JPG or PNG, up to 5MB';
+    ncPaintPhoto();
+    ncTouch();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---- medication rows ----
+function ncMedRow(i, m) {
+  return '<div class="nc-row g16 bot" data-med="' + i + '">' +
+    '<div class="fld grow"><label class="fld-t" for="nc-med-n-' + i + '">Current medication</label>' +
+      '<div class="fld-box"><input id="nc-med-n-' + i + '" data-med-k="name" placeholder="e.g. Gabapantin" value="' + esc(m.name) + '" autocomplete="off" /></div></div>' +
+    '<div class="fld grow"><label class="fld-t" for="nc-med-d-' + i + '">Dosage</label>' +
+      '<div class="fld-box"><input id="nc-med-d-' + i + '" data-med-k="dose" placeholder="e.g. 100mg" value="' + esc(m.dose) + '" autocomplete="off" /></div></div>' +
+    '<div class="fld grow"><label class="fld-t" for="nc-med-f-' + i + '">Frequency</label>' +
+      '<div class="fld-box"><input id="nc-med-f-' + i + '" data-med-k="freq" placeholder="e.g. every 8 hours" value="' + esc(m.freq) + '" autocomplete="off" /></div></div>' +
+    '<button class="swi" type="button" data-med-food="' + i + '" aria-pressed="' + (m.food ? 'true' : 'false') + '">' +
+      '<span class="swi-t"></span>With food</button>' +
+    '</div>';
+}
+
+function ncRenderMeds() {
+  if (!ncState.meds.length) ncState.meds.push({ name: '', dose: '', freq: '', food: false });
+  ncEl('meds').innerHTML = ncState.meds.map(function (m, i) { return ncMedRow(i, m); }).join('');
+}
+
+// ---- vaccine rows ----
+// The chip stays out of the way until there is a date to judge.
+function ncVaxStatus(dateStr) {
+  const d = ncParseDate(dateStr);
+  if (!d) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((d - today) / 86400000);
+  if (days < 0) return { cls: 'gone', ico: 'ico-error-inv', label: 'Expired' };
+  if (days <= 30) return { cls: 'warn', ico: 'ico-warning-inv', label: 'Expiring soon' };
+  return { cls: 'ok', ico: 'ico-check-inv', label: 'Active' };
+}
+
+function ncVaxChip(dateStr) {
+  const s = ncVaxStatus(dateStr);
+  if (!s) return '<span class="vchip" hidden></span>';
+  return '<span class="vchip ' + s.cls + '"><span class="in">' +
+    '<img src="/assets/' + s.ico + '.svg" width="16" height="16" alt="" aria-hidden="true" />' +
+    '<span>' + s.label + '</span></span></span>';
+}
+
+function ncVaxRow(i, v) {
+  return '<div class="nc-row g16 bot" data-vax="' + i + '">' +
+    '<div class="fld grow"><label class="fld-t" for="nc-vax-n-' + i + '">Vaccine</label>' +
+      '<div class="fld-box"><input id="nc-vax-n-' + i + '" data-vax-k="name" placeholder="e.g. Rabies" value="' + esc(v.name) + '" autocomplete="off" /></div></div>' +
+    '<div class="fld grow"><label class="fld-t" for="nc-vax-e-' + i + '">Expiration</label>' +
+      '<div class="fld-box"><input id="nc-vax-e-' + i + '" data-vax-k="exp" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" value="' + esc(v.exp) + '" autocomplete="off" />' +
+      '<img src="/assets/ico-calendar-16.svg" width="16" height="16" alt="" aria-hidden="true" /></div></div>' +
+    ncVaxChip(v.exp) +
+    '</div>';
+}
+
+function ncRenderVaccines() {
+  if (!ncState.vaccines.length) ncState.vaccines.push({ name: '', exp: '' });
+  ncEl('vaccines').innerHTML = ncState.vaccines.map(function (v, i) { return ncVaxRow(i, v); }).join('');
+}
+
+function ncRepaintVaxChip(i) {
+  const row = ncEl('vaccines').querySelector('[data-vax="' + i + '"]');
+  if (!row) return;
+  const old = row.querySelector('.vchip');
+  old.outerHTML = ncVaxChip(ncState.vaccines[i].exp);
+}
+
+// ---- breed type-ahead ----
+let ncBreedHi = -1;
+
+function ncRenderBreedChips() {
+  const box = ncEl('breed-box');
+  const input = ncEl('breed-input');
+  box.querySelectorAll('.breed-chip').forEach(function (c) { c.remove(); });
+  ncState.breeds.forEach(function (b, i) {
+    const chip = document.createElement('span');
+    chip.className = 'breed-chip';
+    chip.innerHTML = esc(b) + '<button type="button" data-breed-x="' + i + '" aria-label="Remove ' + esc(b) + '">&times;</button>';
+    box.insertBefore(chip, input);
+  });
+  // The placeholder belongs to the empty state only.
+  input.placeholder = ncState.breeds.length ? '' : 'Search breeds';
+}
+
+function ncBreedMatches() {
+  const q = ncEl('breed-input').value.trim().toLowerCase();
+  return NC_BREEDS.filter(function (b) {
+    if (ncState.breeds.indexOf(b) >= 0) return false;
+    return !q || b.toLowerCase().indexOf(q) >= 0;
+  }).slice(0, 40);
+}
+
+function ncOpenBreedMenu() {
+  const menu = ncEl('breed-menu');
+  const list = ncBreedMatches();
+  ncBreedHi = -1;
+  menu.innerHTML = list.length
+    ? list.map(function (b) { return '<button type="button" role="option" data-breed="' + esc(b) + '">' + esc(b) + '</button>'; }).join('')
+    : '<p>No breeds match that</p>';
+  menu.hidden = false;
+  ncEl('breed-input').setAttribute('aria-expanded', 'true');
+}
+
+function ncCloseBreedMenu() {
+  ncEl('breed-menu').hidden = true;
+  ncEl('breed-input').setAttribute('aria-expanded', 'false');
+  ncBreedHi = -1;
+}
+
+function ncPickBreed(name) {
+  if (ncState.breeds.indexOf(name) < 0) ncState.breeds.push(name);
+  ncEl('breed-input').value = '';
+  ncRenderBreedChips();
+  ncOpenBreedMenu();
+  ncEl('breed-input').focus();
+  ncTouch();
+}
+
+function ncMoveBreedHi(step) {
+  const opts = ncEl('breed-menu').querySelectorAll('button');
+  if (!opts.length) return;
+  ncBreedHi = (ncBreedHi + step + opts.length) % opts.length;
+  opts.forEach(function (o, i) { o.classList.toggle('hi', i === ncBreedHi); });
+  opts[ncBreedHi].scrollIntoView({ block: 'nearest' });
+}
+
+// ---- draft ----
+function ncCollect() {
+  const out = { segs: {}, switches: {}, fields: {},
+                breeds: ncState.breeds.slice(), photo: ncState.photo,
+                meds: ncState.meds, vaccines: ncState.vaccines,
+                vaxFiles: ncState.vaxFiles,
+                emailVerified: ncState.emailVerified,
+                phoneVerified: ncState.phoneVerified };
+  Object.assign(out.segs, ncState.segs);
+  Object.assign(out.switches, ncState.switches);
+  document.querySelectorAll('#nc-form [name]').forEach(function (el) {
+    out.fields[el.name] = el.value;
+  });
+  return out;
+}
+
+function ncApply(d) {
+  if (!d) return;
+  ncState.segs = d.segs || {};
+  ncState.switches = d.switches || {};
+  ncState.breeds = d.breeds || [];
+  ncState.photo = d.photo || '';
+  ncState.meds = (d.meds && d.meds.length) ? d.meds : [{ name: '', dose: '', freq: '', food: false }];
+  ncState.vaccines = (d.vaccines && d.vaccines.length) ? d.vaccines : [{ name: '', exp: '' }];
+  ncState.vaxFiles = d.vaxFiles || [];
+  ncState.emailVerified = !!d.emailVerified;
+  ncState.phoneVerified = !!d.phoneVerified;
+  document.querySelectorAll('#nc-form [name]').forEach(function (el) {
+    if (d.fields && typeof d.fields[el.name] === 'string') el.value = d.fields[el.name];
+  });
+  document.querySelectorAll('#page-newclient .fld-sel').forEach(function (s) {
+    s.classList.toggle('empty', !s.value);
+  });
+  Object.keys(NC_SEGS).forEach(ncPaintSeg);
+  ncPaintToggles();
+  ncRenderBreedChips();
+  ncPaintPhoto();
+  ncRenderMeds();
+  ncRenderVaccines();
+  ncPaintVaxFiles();
+  ncSyncAge();
+  ncVerifyRow('email');
+  ncVerifyRow('phone');
+}
+
+function ncSaveDraft() {
+  try { localStorage.setItem(NC_DRAFT, JSON.stringify(ncCollect())); }
+  catch (e) { /* private mode, or the photo pushed it over quota */ }
+}
+
+function ncLoadDraft() {
+  try {
+    const raw = localStorage.getItem(NC_DRAFT);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function ncClearDraft() {
+  try { localStorage.removeItem(NC_DRAFT); } catch (e) { /* nothing to do */ }
+}
+
+// Every change marks the form dirty and queues a save a beat later, so
+// typing does not write to storage on every keystroke.
+function ncTouch() {
+  ncDirty = true;
+  clearTimeout(ncSaveTimer);
+  ncSaveTimer = setTimeout(ncSaveDraft, 400);
+}
+
+let ncToastTimer = null;
+function ncToast(msg) {
+  const t = document.getElementById('nc-toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(ncToastTimer);
+  ncToastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+
+function ncPaintVaxFiles() {
+  const p = ncEl('vax-files');
+  p.hidden = !ncState.vaxFiles.length;
+  p.textContent = ncState.vaxFiles.length
+    ? ncState.vaxFiles.length + (ncState.vaxFiles.length === 1 ? ' document attached: ' : ' documents attached: ') + ncState.vaxFiles.join(', ')
+    : '';
+}
+
+// ---- validation ----
+function ncClearErrors() {
+  document.querySelectorAll('#nc-form .bad').forEach(function (el) { el.classList.remove('bad'); });
+}
+
+function ncValidate() {
+  ncClearErrors();
+  let first = null;
+  NC_REQUIRED.forEach(function (r) {
+    let empty = false, mark = null, focus = null;
+    if (r.kind === 'seg') {
+      empty = !ncState.segs[r.k];
+      mark = document.querySelector('#page-newclient .seg[data-seg="' + r.k + '"] .seg-bar');
+      focus = mark && mark.querySelector('button');
+    } else if (r.kind === 'select') {
+      const el = ncEl(r.k);
+      empty = !el.value;
+      mark = el; focus = el;
+    } else {
+      const el = ncEl(r.k);
+      empty = !el.value.trim();
+      mark = el.closest('.fld-box'); focus = el;
+    }
+    if (empty && mark) {
+      mark.classList.add('bad');
+      if (!first) first = { mark: mark, focus: focus };
+    }
+  });
+  if (first) {
+    first.mark.scrollIntoView({ block: 'center', behavior: ncReduced() ? 'auto' : 'smooth' });
+    if (first.focus) setTimeout(function () { first.focus.focus({ preventScroll: true }); }, ncReduced() ? 0 : 320);
+  }
+  return !first;
+}
+
+// ---- the scroll-following dot ----
+let ncFollowQueued = false;
+function ncFollow() {
+  ncFollowQueued = false;
+  const scroller = ncEl('scroll');
+  if (!scroller || !scroller.offsetParent) return;
+  const line = scroller.getBoundingClientRect().top + NC_FOLLOW;
+  const secs = [].slice.call(document.querySelectorAll('#page-newclient .nc-sec'));
+  let active = null;
+  secs.forEach(function (s) {
+    const r = s.querySelector('.nc-sep').getBoundingClientRect();
+    if (!active && r.top <= line && r.bottom >= line) active = s;
+  });
+  // Above the first section, the dot waits at the top of the one coming.
+  if (!active) {
+    active = secs.filter(function (s) {
+      return s.querySelector('.nc-sep').getBoundingClientRect().top > line;
+    })[0] || secs[secs.length - 1];
+  }
+  secs.forEach(function (s) {
+    s.querySelector('.nc-dot').classList.toggle('on', s === active);
+  });
+}
+
+function ncQueueFollow() {
+  if (ncFollowQueued) return;
+  ncFollowQueued = true;
+  requestAnimationFrame(ncFollow);
+}
+
+// ---- wiring ----
+function ncInit() {
+  if (ncReady) return;
+  ncReady = true;
+
+  ncBuildSelects();
+  ncBuildSegs();
+  ncBuildToggles();
+
+  const form = document.getElementById('nc-form');
+
+  form.addEventListener('input', function (e) {
+    const el = e.target;
+    if (el.closest('.fld-box')) el.closest('.fld-box').classList.remove('bad');
+    if (el.dataset.medK) {
+      ncState.meds[+el.closest('[data-med]').dataset.med][el.dataset.medK] = el.value;
+    }
+    if (el.dataset.vaxK) {
+      const i = +el.closest('[data-vax]').dataset.vax;
+      if (el.dataset.vaxK === 'exp') {
+        const atEnd = el.selectionStart === el.value.length;
+        el.value = ncMaskDate(el.value);
+        if (atEnd) el.setSelectionRange(el.value.length, el.value.length);
+        ncState.vaccines[i].exp = el.value;
+        ncRepaintVaxChip(i);
+      } else {
+        ncState.vaccines[i].name = el.value;
+      }
+    }
+    if (el.id === 'nc-email') { ncState.emailVerified = false; ncVerifyRow('email'); }
+    if (el.id === 'nc-phone') { ncState.phoneVerified = false; ncVerifyRow('phone'); }
+    ncTouch();
+  });
+
+  // The "with food" switches and the verify links live inside rendered
+  // markup, so they are handled here rather than bound one by one.
+  form.addEventListener('click', function (e) {
+    const food = e.target.closest('[data-med-food]');
+    if (food) {
+      const i = +food.dataset.medFood;
+      ncState.meds[i].food = !ncState.meds[i].food;
+      food.setAttribute('aria-pressed', ncState.meds[i].food ? 'true' : 'false');
+      ncTouch();
+      return;
+    }
+    const vfy = e.target.closest('[data-vfy]');
+    if (vfy) {
+      ncState[vfy.dataset.vfy + 'Verified'] = true;
+      ncVerifyRow(vfy.dataset.vfy);
+      ncToast(vfy.dataset.vfy === 'email' ? 'Email verified' : 'Phone verified');
+      ncTouch();
+    }
+  });
+
+  ncWireDate(ncEl('birthday'), ncSyncAge);
+  ncWireDate(ncEl('adopted'), null);
+
+  // photo
+  ncEl('photo-tile').addEventListener('click', function () { ncEl('photo-file').click(); });
+  ncEl('photo-replace').addEventListener('click', function () { ncEl('photo-file').click(); });
+  ncEl('photo-remove').addEventListener('click', function () {
+    ncState.photo = '';
+    ncEl('photo-file').value = '';
+    ncPaintPhoto();
+    ncTouch();
+  });
+  ncEl('photo-file').addEventListener('change', function (e) { ncReadPhoto(e.target.files[0]); });
+
+  // breed
+  const bInput = ncEl('breed-input');
+  ncEl('breed-box').addEventListener('click', function (e) {
+    const x = e.target.closest('[data-breed-x]');
+    if (x) {
+      ncState.breeds.splice(+x.dataset.breedX, 1);
+      ncRenderBreedChips();
+      ncTouch();
+      return;
+    }
+    bInput.focus();
+    ncOpenBreedMenu();
+  });
+  bInput.addEventListener('input', ncOpenBreedMenu);
+  bInput.addEventListener('focus', ncOpenBreedMenu);
+  bInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); ncMoveBreedHi(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); ncMoveBreedHi(-1); }
+    else if (e.key === 'Enter') {
+      const opts = ncEl('breed-menu').querySelectorAll('button');
+      if (opts.length) {
+        e.preventDefault();
+        ncPickBreed(opts[Math.max(ncBreedHi, 0)].dataset.breed);
+      }
+    } else if (e.key === 'Escape') { ncCloseBreedMenu(); }
+    else if (e.key === 'Backspace' && !bInput.value && ncState.breeds.length) {
+      ncState.breeds.pop();
+      ncRenderBreedChips();
+      ncTouch();
+    }
+  });
+  ncEl('breed-menu').addEventListener('mousedown', function (e) {
+    const b = e.target.closest('[data-breed]');
+    if (!b) return;
+    e.preventDefault();
+    ncPickBreed(b.dataset.breed);
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#nc-breed')) ncCloseBreedMenu();
+  });
+
+  // rows
+  ncEl('add-med').addEventListener('click', function () {
+    ncState.meds.push({ name: '', dose: '', freq: '', food: false });
+    ncRenderMeds();
+    ncTouch();
+    ncQueueFollow();
+  });
+  ncEl('add-vax').addEventListener('click', function () {
+    ncState.vaccines.push({ name: '', exp: '' });
+    ncRenderVaccines();
+    ncTouch();
+    ncQueueFollow();
+  });
+  ncEl('vax-upload').addEventListener('click', function () { ncEl('vax-file').click(); });
+  ncEl('vax-file').addEventListener('change', function (e) {
+    [].slice.call(e.target.files).forEach(function (f) {
+      if (ncState.vaxFiles.indexOf(f.name) < 0) ncState.vaxFiles.push(f.name);
+    });
+    ncPaintVaxFiles();
+    ncTouch();
+  });
+
+  // actions
+  ncEl('draft').addEventListener('click', function () {
+    clearTimeout(ncSaveTimer);
+    ncSaveDraft();
+    ncToast('Draft saved');
+  });
+  ncEl('cancel').addEventListener('click', function () {
+    if (ncDirty && !window.confirm('Leave without adding this client? Your unsaved changes will be lost.')) return;
+    ncClearDraft();
+    ncDirty = false;
+    showPage('petlist');
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!ncValidate()) return;
+    const record = ncCollect();
+    record.addedAt = new Date().toISOString();
+    try {
+      const all = JSON.parse(localStorage.getItem(NC_CLIENTS) || '[]');
+      all.push(record);
+      localStorage.setItem(NC_CLIENTS, JSON.stringify(all));
+    } catch (err) { /* storage is blocked; the record still exists in memory */ }
+    ncClearDraft();
+    ncDirty = false;
+    ncToast((record.fields.petName || 'Client') + ' added');
+    setTimeout(function () { showPage('petlist'); }, 700);
+  });
+
+  ncEl('scroll').addEventListener('scroll', ncQueueFollow, { passive: true });
+  window.addEventListener('resize', ncQueueFollow);
+
+  ncApply(ncLoadDraft());
+  ncQueueFollow();
+}
+
+// Called from showPage, so a direct link to /clients/new builds the form
+// before it is shown and picks the draft back up.
+function ncShow() {
+  ncInit();
+  ncClearErrors();
+  requestAnimationFrame(ncFollow);
+}
+
 // ---- Back button + breadcrumbs -------------------------------------------
 // showPage() does not touch browser history, so the trail is kept here. Any
 // page not listed still gets Home / <name>, so a new page is never
@@ -2358,7 +3586,8 @@ const PAGE_INFO = {
   petlist:   { title: 'Pet list',      section: { label: 'Clients',  page: 'petlist' } },
   invoicing: { title: 'Invoices',      section: { label: 'Invoice',  page: 'invoicing' } },
   staff:     { title: 'Staff list',    section: { label: 'Staff',    page: 'staff' } },
-  services:  { title: 'Manage services', section: { label: 'Services', page: 'services' } }
+  services:  { title: 'Manage services', section: { label: 'Services', page: 'services' } },
+  newclient: { title: 'Add new client', section: { label: 'Clients',  page: 'petlist' } }
 };
 const VIEW_TITLES = { month: 'Month', week: 'Week', day: 'Day' };
 
