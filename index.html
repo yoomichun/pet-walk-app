@@ -3383,7 +3383,10 @@ function ncFollow() {
   if (!scroller || !scroller.offsetParent) return;
   const line = scroller.getBoundingClientRect().top + NC_FOLLOW;
   const secs = [].slice.call(document.querySelectorAll('#page-newclient .nc-sec'));
-  let active = null;
+  // The last section is short enough that its line never reaches the park
+  // mark, so the end of the scroll hands off to it outright.
+  const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+  let active = atEnd ? secs[secs.length - 1] : null;
   secs.forEach(function (s) {
     const r = s.querySelector('.nc-sep').getBoundingClientRect();
     if (!active && r.top <= line && r.bottom >= line) active = s;
