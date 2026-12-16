@@ -3267,8 +3267,11 @@ function ncCollect() {
   return out;
 }
 
+// Also the first-run path: with no draft to read this fills in the empty
+// state, including the one medication and one vaccine row the page opens
+// with.
 function ncApply(d) {
-  if (!d) return;
+  d = d || {};
   ncState.segs = d.segs || {};
   ncState.switches = d.switches || {};
   ncState.breeds = d.breeds || [];
