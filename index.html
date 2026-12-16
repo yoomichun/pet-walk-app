@@ -607,13 +607,13 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .fld-sel.bad { border-color: var(--badge-red); }
 
 /* Selecter (271:247) - a lilac track with the chosen option filled. */
-.seg { display: flex; flex-direction: column; gap: 8px; }
-.seg-bar { display: inline-flex; align-self: flex-start; align-items: center; padding: 4px 6px; background: var(--nav-sub-bg); border-radius: var(--radius-full); }
-.seg-bar.bad { box-shadow: 0 0 0 1px var(--badge-red); }
-.seg-bar button { height: 40px; padding: 0 24px; border: none; background: none; border-radius: var(--radius-full); font-family: inherit; font-size: 14px; line-height: 18px; color: var(--brand-bark); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
-.seg-bar button:hover:not(.on) { background: var(--nav-sub-current); }
-.seg-bar button.on { background: var(--nav-link-active); color: var(--inverted); }
-.seg-bar button:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
+.selecter { display: flex; flex-direction: column; gap: 8px; }
+.selecter-bar { display: inline-flex; align-self: flex-start; align-items: center; padding: 4px 6px; background: var(--nav-sub-bg); border-radius: var(--radius-full); }
+.selecter-bar.bad { box-shadow: 0 0 0 1px var(--badge-red); }
+.selecter-bar button { height: 40px; padding: 0 24px; border: none; background: none; border-radius: var(--radius-full); font-family: inherit; font-size: 14px; line-height: 18px; color: var(--brand-bark); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
+.selecter-bar button:hover:not(.on) { background: var(--nav-sub-current); }
+.selecter-bar button.on { background: var(--nav-link-active); color: var(--inverted); }
+.selecter-bar button:focus-visible { outline: 2px solid var(--action-primary); outline-offset: 2px; }
 
 /* Switch (249:1352) - a 34x14 track with a 20px knob that overhangs it. */
 .swi { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: none; font-family: inherit; font-size: 16px; line-height: 28px; color: var(--brand-bark); cursor: pointer; }
@@ -1111,9 +1111,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
                 <h3>Basic pet details</h3>
               </div>
 
-              <div class="seg" data-seg="petType">
+              <div class="selecter" data-seg="petType">
                 <p class="fld-t" id="nc-petType-t">Pet type <span class="req">*</span></p>
-                <div class="seg-bar" role="radiogroup" aria-labelledby="nc-petType-t"></div>
+                <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-petType-t"></div>
               </div>
 
               <div class="fld">
@@ -1250,9 +1250,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
                 <h3>Daily care</h3>
               </div>
 
-              <div class="seg" data-seg="potty">
+              <div class="selecter" data-seg="potty">
                 <p class="fld-t" id="nc-potty-t">Potty break</p>
-                <div class="seg-bar" role="radiogroup" aria-labelledby="nc-potty-t"></div>
+                <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-potty-t"></div>
               </div>
               <div class="fld">
                 <label class="fld-t" for="nc-pottyNotes">Potty break notes</label>
@@ -1261,9 +1261,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
               <button class="swi" type="button" id="nc-alone" aria-pressed="false" aria-controls="nc-alone-for"><span class="swi-t"></span>Can be left alone</button>
               <div class="nc-group" id="nc-alone-for" hidden>
-                <div class="seg" data-seg="aloneFor">
+                <div class="selecter" data-seg="aloneFor">
                   <p class="fld-t" id="nc-aloneFor-t">Can be left alone for:</p>
-                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-aloneFor-t"></div>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-aloneFor-t"></div>
                 </div>
               </div>
               <div class="fld">
@@ -1296,9 +1296,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
               </div>
 
               <div class="nc-group">
-                <div class="seg" data-seg="withPeople">
+                <div class="selecter" data-seg="withPeople">
                   <p class="fld-t" id="nc-withPeople-t">With people</p>
-                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-withPeople-t"></div>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-withPeople-t"></div>
                 </div>
                 <button class="cbx" type="button" id="nc-bitePeople" aria-pressed="false"><span class="cbx-b"></span>May / Will bite</button>
                 <div class="fld">
@@ -1308,9 +1308,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
               </div>
 
               <div class="nc-group">
-                <div class="seg" data-seg="withDogs">
+                <div class="selecter" data-seg="withDogs">
                   <p class="fld-t" id="nc-withDogs-t">With other dogs</p>
-                  <div class="seg-bar" role="radiogroup" aria-labelledby="nc-withDogs-t"></div>
+                  <div class="selecter-bar" role="radiogroup" aria-labelledby="nc-withDogs-t"></div>
                 </div>
                 <button class="cbx" type="button" id="nc-biteDogs" aria-pressed="false"><span class="cbx-b"></span>May / Will bite</button>
                 <div class="fld">
@@ -2969,9 +2969,9 @@ function ncBuildSelects() {
 }
 
 function ncBuildSegs() {
-  document.querySelectorAll('#page-newclient .seg').forEach(function (seg) {
+  document.querySelectorAll('#page-newclient .selecter').forEach(function (seg) {
     const key = seg.dataset.seg;
-    const bar = seg.querySelector('.seg-bar');
+    const bar = seg.querySelector('.selecter-bar');
     bar.innerHTML = NC_SEGS[key].map(function (o) {
       return '<button type="button" role="radio" aria-checked="false" data-v="' + esc(o) + '">' + esc(o) + '</button>';
     }).join('');
@@ -2989,7 +2989,7 @@ function ncBuildSegs() {
 }
 
 function ncPaintSeg(key) {
-  const bar = document.querySelector('#page-newclient .seg[data-seg="' + key + '"] .seg-bar');
+  const bar = document.querySelector('#page-newclient .selecter[data-seg="' + key + '"] .selecter-bar');
   if (!bar) return;
   bar.querySelectorAll('button').forEach(function (b) {
     const on = b.dataset.v === ncState.segs[key];
@@ -3352,7 +3352,7 @@ function ncValidate() {
     let empty = false, mark = null, focus = null;
     if (r.kind === 'seg') {
       empty = !ncState.segs[r.k];
-      mark = document.querySelector('#page-newclient .seg[data-seg="' + r.k + '"] .seg-bar');
+      mark = document.querySelector('#page-newclient .selecter[data-seg="' + r.k + '"] .selecter-bar');
       focus = mark && mark.querySelector('button');
     } else if (r.kind === 'select') {
       const el = ncEl(r.k);
