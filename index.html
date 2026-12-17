@@ -3601,6 +3601,7 @@ function renderPetList() {
 }
 
 function ncReset() {
+  clearTimeout(ncSaveTimer);
   document.getElementById('nc-form').reset();
   ncState.segs = {}; ncState.switches = {}; ncState.breeds = []; ncState.photo = '';
   ncState.meds = []; ncState.vaccines = []; ncState.vaxFiles = [];
@@ -3620,6 +3621,7 @@ function ncSubmit() {
     all.push(record);
     localStorage.setItem(NC_CLIENTS, JSON.stringify(all));
   } catch (err) { /* storage is blocked; the record still exists in memory */ }
+  clearTimeout(ncSaveTimer);
   ncClearDraft();
   ncDirty = false;
   ncSavedAt = 0;
