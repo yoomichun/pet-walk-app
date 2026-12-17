@@ -756,9 +756,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 
 /* Form actions (480:14910) - outside the scroller, so steps 2 and 3
    never scroll their buttons away. */
-.nc-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding: 16px var(--page-inset); background: #fff; border-top: 1px solid var(--fld-border); }
+.nc-bar { flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 16px var(--page-inset); background: #fff; border-top: 1px solid var(--fld-border); }
 .nc-bar .lbtn[hidden] { display: none; }
-.nc-saved { margin-right: auto; font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
+.nc-saved { margin-left: auto; font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
 .nc-saved[hidden] { display: none; }
 
 .nc-toast { position: fixed; z-index: 120; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 20px; background: var(--brand-bark); border-radius: var(--radius-full); font-size: 14px; line-height: 24px; color: var(--inverted); box-shadow: var(--shadow-elevation-1); opacity: 0; visibility: hidden; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
@@ -1377,10 +1377,10 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       <!-- Form actions (480:14910). A sibling of the scroller, so it holds
            the bottom of the content area and never covers the sidebar. -->
       <div class="nc-bar">
-        <span class="nc-saved" id="nc-saved" role="status" aria-live="polite" hidden></span>
         <button class="lbtn sec" type="button" id="nc-prev">Previous</button>
         <button class="lbtn sec" type="button" id="nc-next">Next</button>
         <button class="lbtn pri" type="button" id="nc-submit">Add client</button>
+        <span class="nc-saved" id="nc-saved" role="status" aria-live="polite" hidden></span>
       </div>
     </div>
     </div><!-- /main -->
