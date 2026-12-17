@@ -414,6 +414,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 .tbl th { text-align: left; font-size: 14px; font-weight: 600; color: var(--text-secondary); padding: 14px 24px; background: var(--table-cell-bg); border-bottom: 1px solid var(--border); }
 /* 48px rows: the vertical padding is the row height here, so it cannot
    also sit on the cell box or every row grows to 55. */
+.tbl td.muted { color: var(--nav-link-active); }
+@keyframes pl-new-in { from { background: #FFF1DC; } to { background: transparent; } }
+.tbl tr.pl-new td { animation: pl-new-in 2400ms var(--ease-out) both; }
 .tbl td { font-size: 14px; line-height: 16px; color: var(--text-main); height: 48px; padding: 0 24px; border-bottom: 1px solid var(--border); vertical-align: middle; transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .tbl tbody tr:nth-child(even) td { background: var(--table-cell-bg); }
 .tbl tr:last-child td { border-bottom: none; }
@@ -755,6 +758,8 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
    never scroll their buttons away. */
 .nc-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding: 16px var(--page-inset); background: #fff; border-top: 1px solid var(--fld-border); }
 .nc-bar .lbtn[hidden] { display: none; }
+.nc-saved { margin-right: auto; font-size: 14px; line-height: 22px; color: var(--nav-link-active); }
+.nc-saved[hidden] { display: none; }
 
 .nc-toast { position: fixed; z-index: 120; left: 50%; bottom: 96px; transform: translate(-50%, 8px); padding: 10px 20px; background: var(--brand-bark); border-radius: var(--radius-full); font-size: 14px; line-height: 24px; color: var(--inverted); box-shadow: var(--shadow-elevation-1); opacity: 0; visibility: hidden; transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s linear var(--dur-panel); }
 .nc-toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity var(--dur-panel) var(--ease-out), transform var(--dur-panel) var(--ease-out), visibility 0s; }
@@ -952,7 +957,7 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       <div class="page-body">
         <div class="tbl-wrap"><table class="tbl">
           <thead><tr><th>Pet</th><th>Client</th><th>Breed</th><th>Service</th><th>Staff</th><th>Phone</th></tr></thead>
-          <tbody>
+          <tbody id="pl-rows">
             <tr><td>Rex</td><td>Sarah M.</td><td>German Shepherd</td><td><span class="tag walk">Walk</span></td><td>Alex H.</td><td>555-0142</td></tr>
             <tr><td>Milo</td><td>Dan K.</td><td>Poodle</td><td><span class="tag grooming">Grooming</span></td><td>Maria S.</td><td>555-0198</td></tr>
             <tr><td>Luna</td><td>Priya R.</td><td>Labrador</td><td><span class="tag boarding">Boarding</span></td><td>Jordan T.</td><td>555-0177</td></tr>
@@ -1372,13 +1377,9 @@ body { font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
       <!-- Form actions (480:14910). A sibling of the scroller, so it holds
            the bottom of the content area and never covers the sidebar. -->
       <div class="nc-bar">
-        <button class="lbtn txt" type="button" id="nc-prev">
-          <img src="/assets/ico-arrow-back.svg" width="16" height="16" alt="" aria-hidden="true" /> Previous
-        </button>
-        <button class="lbtn sec" type="button" id="nc-draft">Save draft</button>
-        <button class="lbtn pri" type="button" id="nc-next">Next
-          <img src="/assets/ico-arrow-forward-inv.svg" width="16" height="16" alt="" aria-hidden="true" />
-        </button>
+        <span class="nc-saved" id="nc-saved" role="status" aria-live="polite" hidden></span>
+        <button class="lbtn sec" type="button" id="nc-prev">Previous</button>
+        <button class="lbtn sec" type="button" id="nc-next">Next</button>
         <button class="lbtn pri" type="button" id="nc-submit">Add client</button>
       </div>
     </div>
@@ -2319,6 +2320,7 @@ function showPage(page) {
   pushNext = true;
   if (page === 'home') renderHome();
   if (page === 'newclient') ncShow();
+  if (page === 'petlist') renderPetList();
   if (page === 'calendar') renderView();
   else syncUrl();
 }
@@ -2992,6 +2994,8 @@ const ncState = {
 let ncStep = 0;
 let ncFromUrl = false;  // true when applyRoute read the step out of the path
 let ncMissing = [false, false, false, false, false]; // red dots, raised by Add client
+let ncSavedAt = 0;      // when the draft last reached storage
+let ncNewClient = '';   // the record Pet list should flash after a submit
 let ncReady = false;
 let ncDirty = false;
 let ncSaveTimer = null;
@@ -3163,12 +3167,11 @@ function ncPaintStepper() {
   });
 }
 
-// Add client stands in for Next on the last step.
+// Previous and Next only hide at the ends; Add client is always there,
+// so the walker can finish from wherever they are.
 function ncPaintBar() {
-  const last = ncStep === NC_STEPS.length - 1;
   ncEl('prev').hidden = ncStep === 0;
-  ncEl('next').hidden = last;
-  ncEl('submit').hidden = !last;
+  ncEl('next').hidden = ncStep === NC_STEPS.length - 1;
 }
 
 function ncGoStep(i, quiet) {
@@ -3419,15 +3422,15 @@ function ncMoveBreedHi(step) {
 }
 
 // ---- draft ----
-// Every step's answers go in, whichever one is on screen, so Save draft
-// never depends on where the walker happens to be.
+// Every step's answers go in, whichever one is on screen, so autosave and
+// Add client never depend on where the walker happens to be.
 function ncCollect() {
   const out = { segs: {}, switches: {}, fields: {},
                 breeds: ncState.breeds.slice(), photo: ncState.photo,
                 meds: ncState.meds, vaccines: ncState.vaccines,
                 vaxFiles: ncState.vaxFiles,
                 emailVerified: ncState.emailVerified,
-                phoneVerified: ncState.phoneVerified };
+                phoneVerified: ncState.phoneVerified, savedAt: Date.now() };
   Object.assign(out.segs, ncState.segs);
   Object.assign(out.switches, ncState.switches);
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
@@ -3450,6 +3453,8 @@ function ncApply(d) {
   ncState.vaxFiles = d.vaxFiles || [];
   ncState.emailVerified = !!d.emailVerified;
   ncState.phoneVerified = !!d.phoneVerified;
+  ncSavedAt = d.savedAt || 0;
+  ncPaintSaved();
   document.querySelectorAll('#nc-form [name]').forEach(function (el) {
     if (d.fields && typeof d.fields[el.name] === 'string') el.value = d.fields[el.name];
   });
@@ -3471,8 +3476,25 @@ function ncApply(d) {
 }
 
 function ncSaveDraft() {
-  try { localStorage.setItem(NC_DRAFT, JSON.stringify(ncCollect())); }
-  catch (e) { /* private mode, or the photo pushed it over quota */ }
+  try {
+    localStorage.setItem(NC_DRAFT, JSON.stringify(ncCollect()));
+    ncSavedAt = Date.now();
+    ncPaintSaved();
+  } catch (e) { /* private mode, or the photo pushed it over quota */ }
+}
+
+// Autosave is silent, so the bar says when it last ran. It keeps counting
+// up rather than sitting on "just now" long after the fact.
+function ncPaintSaved() {
+  const el = ncEl('saved');
+  if (!el) return;
+  if (!ncSavedAt) { el.hidden = true; return; }
+  const mins = Math.floor((Date.now() - ncSavedAt) / 60000);
+  el.textContent = mins < 1 ? 'Saved just now'
+    : mins === 1 ? 'Saved 1 minute ago'
+    : mins < 60 ? 'Saved ' + mins + ' minutes ago'
+    : 'Saved earlier';
+  el.hidden = false;
 }
 
 function ncLoadDraft() {
@@ -3556,6 +3578,28 @@ function ncValidate() {
   return !first;
 }
 
+// Pet list keeps its sample rows and shows anything added through the
+// wizard above them, newest first.
+function renderPetList() {
+  const body = document.getElementById('pl-rows');
+  if (!body) return;
+  body.querySelectorAll('.pl-added').forEach(function (r) { r.remove(); });
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem(NC_CLIENTS) || '[]'); } catch (e) { all = []; }
+  all.slice().reverse().forEach(function (c) {
+    const f = c.fields || {};
+    const tr = document.createElement('tr');
+    tr.className = 'pl-added' + (c.addedAt && c.addedAt === ncNewClient ? ' pl-new' : '');
+    tr.innerHTML = [f.petName, f.ownerName, (c.breeds || []).join(', '), '', '', f.phone]
+      .map(function (v, i) {
+        if (i === 3 || i === 4) return '<td class="muted">&mdash;</td>';
+        return '<td>' + (v ? esc(v) : '&mdash;') + '</td>';
+      }).join('');
+    body.insertBefore(tr, body.firstChild);
+  });
+  ncNewClient = '';
+}
+
 function ncReset() {
   document.getElementById('nc-form').reset();
   ncState.segs = {}; ncState.switches = {}; ncState.breeds = []; ncState.photo = '';
@@ -3578,6 +3622,8 @@ function ncSubmit() {
   } catch (err) { /* storage is blocked; the record still exists in memory */ }
   ncClearDraft();
   ncDirty = false;
+  ncSavedAt = 0;
+  ncNewClient = record.addedAt;
   ncToast((record.fields.petName || 'Client') + ' added');
   setTimeout(function () { ncReset(); showPage('petlist'); }, 700);
 }
@@ -3637,10 +3683,9 @@ function ncInit() {
     }
   });
 
-  // Enter inside a field should not add the client from step 1.
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (ncStep === NC_STEPS.length - 1) ncSubmit();
+    ncSubmit();
   });
 
   ncWireDate(ncEl('birthday'), ncSyncAge);
@@ -3723,12 +3768,7 @@ function ncInit() {
   ncEl('prev').addEventListener('click', function () { ncGoStep(ncStep - 1); });
   ncEl('next').addEventListener('click', function () { ncGoStep(ncStep + 1); });
   ncEl('submit').addEventListener('click', ncSubmit);
-  ncEl('draft').addEventListener('click', function () {
-    clearTimeout(ncSaveTimer);
-    ncSaveDraft();
-    ncDirty = false;
-    ncToast('Draft saved');
-  });
+  setInterval(ncPaintSaved, 30000);
 
   ncApply(ncLoadDraft());
 }
