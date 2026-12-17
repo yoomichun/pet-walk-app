@@ -314,18 +314,14 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
 
 .dash-cards { display: flex; gap: 24px; align-items: stretch; }
 .dash-card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; background: var(--Background-Default); border-radius: var(--Radius-8); box-shadow: var(--Elevation-1); overflow: hidden; }
-.dash-card-label { font-size: 16px; line-height: 28px; color: var(--Orange-900); white-space: nowrap; }
+.dash-card-label { font-size: var(--Size-Body); font-weight: 600; line-height: var(--Line-height-Body); color: var(--Tertiary-Dark); white-space: nowrap; }
 .dash-amount { display: flex; align-items: flex-start; }
 .dash-big { font-family: var(--Font-Heading); font-weight: var(--Weight-Regular); font-size: var(--Size-H1); line-height: 1.1; color: var(--Secondary-Dark); white-space: nowrap; }
 .dash-cents { padding-top: 12px; font-size: 16px; line-height: 28px; color: var(--Secondary-Dark); }
-.dash-see { display: flex; align-items: center; gap: 8px; padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--Text-Secondary); cursor: pointer; }
-.dash-see img { display: block; }
 
 .dash-quick { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .dash-quick-title { font-family: var(--Font-Heading); font-size: var(--Size-H5); font-weight: 600; line-height: 1; color: var(--Text-Secondary); }
 .dash-quick-row { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
-.qa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: var(--Radius-Full); background: var(--Secondary-Default); color: var(--Text-Inversed); font-family: inherit; font-size: 14px; line-height: 24px; cursor: pointer; white-space: nowrap; }
-.qa img { display: block; }
 
 .dash-modules { display: grid; grid-template-columns: minmax(0, 778fr) minmax(0, 494fr); column-gap: 24px; row-gap: 40px; }
 .dash-mod { display: flex; flex-direction: column; gap: 24px; padding: 24px; background: var(--Background-Default); border-radius: var(--Radius-8); box-shadow: var(--Elevation-1); overflow: hidden; min-width: 0; }
@@ -349,8 +345,7 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
 .dtbl tr.go td { transition: background-color var(--dur-state) ease, color var(--dur-state) ease; }
 .dtbl tr.go:hover td { background: var(--Background-Subtle); }
 .dash-badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--Radius-Full); background: var(--Green-50); color: var(--Green-600); font-size: 12px; font-weight: 600; line-height: 1; }
-.dash-viewall { padding: 4px 0; background: none; border: none; font-family: inherit; font-size: 14px; line-height: 24px; color: var(--Primary-Default); cursor: pointer; }
-.dash-viewall[hidden] { display: none; }
+.btn.dash-viewall[hidden] { display: none; }
 
 /* To do today (312:6739) - one row per task, each with its real count. */
 .dash-todo { display: flex; flex-direction: column; width: 100%; }
@@ -358,9 +353,9 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
 .todo-row .txt { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .todo-row .label { font-size: 14px; line-height: 24px; color: var(--Text-Primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-row img { display: block; flex-shrink: 0; }
-.todo-count { display: inline-flex; align-items: center; justify-content: center; padding: 0 5.5px; min-width: 20px; border-radius: var(--Radius-Full); background: var(--Secondary-Light); color: var(--Secondary-Dark); font-size: 12px; line-height: 16px; }
+.todo-count { display: inline-flex; align-items: center; justify-content: center; padding: 0 5.5px; min-width: 20px; border-radius: var(--Radius-Full); background: var(--Primary-Dark); color: var(--Text-Inversed); font-size: 12px; line-height: 16px; }
 .todo-row.off { cursor: default; }
-.todo-row.off .label { color: var(--Secondary-Light); }
+.todo-row.off .label { color: var(--Text-Disabled); }
 
 /* ---- Notifications flyout ----
    Sits beside the sidebar rather than inside it: the sidebar scrolls its
@@ -381,7 +376,8 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
 .notif-item .what { font-size: 14px; line-height: 20px; color: var(--Text-Primary); white-space: normal; }
 .notif-item.unread .what { font-weight: 600; }
 .notif-empty { padding: 10px 16px; font-size: 14px; color: var(--Text-Secondary); }
-.notif-all { display: block; width: 100%; padding: 10px 16px; background: none; border: none; border-top: 1px solid var(--Borders-Border); font-family: inherit; font-size: 14px; line-height: 24px; color: var(--Primary-Default); text-align: left; cursor: pointer; }
+/* The panel footer is a Text button that spans the panel and sits on a rule. */
+.btn.notif-all { display: flex; justify-content: flex-start; width: 100%; padding: 10px 16px; border-top: 1px solid var(--Borders-Border); border-radius: 0; }
 
 @media (max-width: 1100px) {
   .dash-modules { grid-template-columns: minmax(0, 1fr); }
@@ -492,7 +488,7 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
    fills in as a Primary one. The JS only toggles .selected. */
 .today-btn.selected { --btn-bg: var(--Primary-Default); --btn-fg: var(--Text-Inversed); --btn-border: var(--Primary-Default); }
 .today-btn.selected:hover:not(:disabled) { --btn-bg: var(--Primary-Hover); --btn-border: var(--Primary-Hover); }
-.today-btn.hidden { display: none; }
+.btn.today-btn.hidden { display: none; }
 .tools-right { display: flex; align-items: center; gap: 16px; }
 /* View Toggle, I364:19645;154:2365 - a lilac track, dark labels, and the
    selected tab a white pill with the accent on it. */
@@ -1071,27 +1067,27 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
             <div class="dash-card">
               <p class="dash-card-label">Revenue this month</p>
               <div class="dash-amount"><span class="dash-big" id="dash-revenue">$0.</span><span class="dash-cents" id="dash-revenue-c">00</span></div>
-              <button class="dash-see" data-page="invoicing">See details <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="btn btn-text btn-small" data-page="invoicing">See details <span class="btn-ico" style="--ico: url('/assets/chevron_right.svg')" aria-hidden="true"></span></button>
             </div>
             <div class="dash-card">
               <p class="dash-card-label">Unpaid Invoices</p>
               <div class="dash-amount"><span class="dash-big" id="dash-unpaid">$0.</span><span class="dash-cents" id="dash-unpaid-c">00</span></div>
-              <button class="dash-see" data-page="invoicing">Get paid <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="btn btn-text btn-small" data-page="invoicing">Get paid <span class="btn-ico" style="--ico: url('/assets/chevron_right.svg')" aria-hidden="true"></span></button>
             </div>
             <div class="dash-card">
               <p class="dash-card-label">Clients today</p>
               <div class="dash-amount"><span class="dash-big" id="dash-clients">0</span></div>
-              <button class="dash-see" onclick="dashOpenCalendarToday()">Check who <img src="/assets/chevron_right.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="btn btn-text btn-small" onclick="dashOpenCalendarToday()">Check who <span class="btn-ico" style="--ico: url('/assets/chevron_right.svg')" aria-hidden="true"></span></button>
             </div>
           </div>
 
           <div class="dash-quick">
             <p class="dash-quick-title">Quick actions</p>
             <div class="dash-quick-row">
-              <button class="qa" onclick="openModal()">Add schedule <img src="/assets/calendar_month.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="petlist">Add client <img src="/assets/add.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="invoicing">Create invoice <img src="/assets/payments.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
-              <button class="qa" data-page="petlist">Send message <img src="/assets/mail.svg" width="16" height="16" alt="" aria-hidden="true" /></button>
+              <button class="btn btn-primary btn-small" onclick="openModal()">Add schedule <span class="btn-ico" style="--ico: url('/assets/calendar_month.svg')" aria-hidden="true"></span></button>
+              <button class="btn btn-primary btn-small" data-page="petlist">Add client <span class="btn-ico" style="--ico: url('/assets/add.svg')" aria-hidden="true"></span></button>
+              <button class="btn btn-primary btn-small" data-page="invoicing">Create invoice <span class="btn-ico" style="--ico: url('/assets/payments.svg')" aria-hidden="true"></span></button>
+              <button class="btn btn-primary btn-small" data-page="petlist">Send message <span class="btn-ico" style="--ico: url('/assets/mail.svg')" aria-hidden="true"></span></button>
             </div>
           </div>
 
@@ -1106,7 +1102,7 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
                   <thead><tr><th style="width:88px">Time</th><th style="width:80px">Client</th><th style="width:88px">Owner</th><th>Notes</th><th class="mid" style="width:96px">Service</th></tr></thead>
                   <tbody></tbody>
                 </table>
-                <button class="dash-viewall" id="dash-schedule-all" onclick="dashOpenCalendarToday()" hidden></button>
+                <button class="btn btn-text btn-small dash-viewall" id="dash-schedule-all" onclick="dashOpenCalendarToday()" hidden></button>
               </div>
             </section>
 
@@ -1122,7 +1118,7 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
                   <thead><tr><th style="width:200px">Time</th><th>Notification</th><th class="arrow"></th></tr></thead>
                   <tbody></tbody>
                 </table>
-                <button class="dash-viewall" id="dash-notifs-all" hidden></button>
+                <button class="btn btn-text btn-small dash-viewall" id="dash-notifs-all" hidden></button>
               </div>
             </section>
           </div>
@@ -1582,7 +1578,7 @@ body { font-family: var(--Font-Body); font-weight: var(--Weight-Regular); color:
   <div class="notif-panel" id="notif-panel" role="group" aria-label="Notifications">
     <p class="notif-head">Notifications</p>
     <div class="notif-list" id="notif-list"></div>
-    <button class="notif-all" id="notif-all">View all</button>
+    <button class="btn btn-text btn-small notif-all" id="notif-all">View all</button>
   </div>
 </div><!-- /app -->
 
